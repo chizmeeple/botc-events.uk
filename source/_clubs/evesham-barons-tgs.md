@@ -1,17 +1,17 @@
 ---
 display_2026_cleanup_message: false
-name: Evesham Barons TGS
+name: Evesham Clocktower
 based_in: Evesham
 group_id: evesham-barons-tgs
 image: "evesham-barons-tgs.jpg"
 website: https://eveshamclocktower.mezepheles.com/
 meetup: ""
-facebook: ""
+facebook: "https://www.facebook.com/profile.php?id=61596388408643"
 instagram: https://www.instagram.com/clocktower.evesham/
 discord: ""
 bgg: ""
 description: >-
-  Evesham Clocktower is a fan-run Blood on the Clocktower group in the Vale of
+  Evesham Blood On The Clocktower is a fan-run Blood on the Clocktower group in the Vale of
   Evesham, Worcestershire, kindly hosted by the Evesham Barons Tabletop Gaming
   Society at Wallace House Community Centre. We play on selected Sundays from 10:30am
   to 3:30pm, with at least two games a day and scripts matched to the group,
