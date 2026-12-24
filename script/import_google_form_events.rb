@@ -18,6 +18,7 @@ require "uri"
 require "yaml"
 
 require_relative "event_source"
+require_relative "recurrence_rules"
 
 ROOT = File.expand_path("..", __dir__)
 def clubs_dir
@@ -28,6 +29,7 @@ def sheets_path
   ENV.fetch("BOTC_GOOGLE_FORM_SHEETS", File.join(ROOT, "source", "_data", "google_form_sheets.yml"))
 end
 SOURCE_VALUE = "google-form"
+STOPWORDS = %w[the a an and of at in by pub inn cafe bar club hotel centre center community social games game board cic].freeze
 
 HEADER_ALIASES = {
   "group_id" => ["group_id", "group id", "club id"],
@@ -35,12 +37,12 @@ HEADER_ALIASES = {
   "based_in" => ["based in", "town", "city", "town or city", "location town"],
   "eventname" => ["event name", "event", "eventname", "title"],
   "startdate" => ["event date", "date", "startdate", "start date", "when"],
-  "starttime" => ["start time", "start", "starttime", "time"],
-  "endtime" => ["end time", "end", "endtime", "finish time"],
+  "starttime" => ["start time", "start", "starttime", "start time in a 24 hour clock"],
+  "endtime" => ["end time", "end", "endtime", "finish time", "end time in a 24 hour clock"],
   "venue" => ["venue", "location", "location name", "venue name", "where"],
   "address" => ["address", "venue address", "location address"],
   "cost" => ["cost", "price", "ticket price", "entry"],
-  "signup" => ["signup", "sign up", "sign-up", "sign-up link", "signup link", "ticket link", "tickets", "booking link", "booking", "url", "link"],
+  "signup" => ["signup", "sign up", "sign-up", "sign-up link", "sign up link", "signup link", "ticket link", "tickets", "booking link", "booking", "url", "link"],
 }.freeze
 
 def usage_error(message)
@@ -52,13 +54,20 @@ def normalise_header(value)
   value.to_s.strip.downcase.gsub(/[_-]+/, " ").gsub(/\s+/, " ")
 end
 
+def header_matches?(header, aliases)
+  aliases.any? do |name|
+    alias_key = normalise_header(name)
+    header == alias_key || (alias_key.include?(" ") && header.start_with?("#{alias_key} "))
+  end
+end
+
 def map_headers(headers)
   mapped = {}
   headers.each_with_index do |header, index|
     key = normalise_header(header)
     HEADER_ALIASES.each do |field, aliases|
       next if mapped.key?(field)
-      mapped[field] = index if aliases.map { |name| normalise_header(name) }.include?(key)
+      mapped[field] = index if header_matches?(key, aliases)
     end
   end
   mapped
@@ -99,7 +108,7 @@ def parse_hhmm(value)
   text = value.to_s.strip.downcase
   return nil if text.empty?
 
-  if (m = text.match(/\A(\d{1,2}):(\d{2})\s*(am|pm)?\z/))
+  if (m = text.match(/\A(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?\z/))
     hour = m[1].to_i
     min = m[2].to_i
     hour = convert_ampm(hour, m[3])
@@ -125,6 +134,157 @@ def convert_ampm(hour, ampm)
   return hour + 12 if ampm == "pm" && hour < 12
 
   hour
+end
+
+def normalise_text(value)
+  value.to_s.downcase
+       .tr("áàâäéèêëíìîïóòôöúùûüç", "aaaaeeeeiiiioooouuuuc")
+       .gsub("&", " and ")
+       .gsub(/[^a-z0-9]+/, " ")
+       .gsub(/\s+/, " ")
+       .strip
+end
+
+def compact_text(value)
+  normalise_text(value).delete(" ")
+end
+
+def tokens(value)
+  normalise_text(value).split.reject { |token| STOPWORDS.include?(token) || token.length < 2 }.map do |token|
+    token.end_with?("s") && token.length > 4 ? token[0..-2] : token
+  end
+end
+
+def phrase_contains?(haystack, needle)
+  return false if haystack.empty? || needle.empty?
+
+  " #{haystack} ".include?(" #{needle} ")
+end
+
+def towns_match?(club_town, form_town)
+  club = normalise_text(club_town)
+  form = normalise_text(form_town)
+  return false if club.empty? || form.empty?
+  return true if club == form
+
+  club_tokens = club.split
+  form_tokens = form.split
+  (club_tokens - form_tokens).empty? || (form_tokens - club_tokens).empty?
+end
+
+def town_like_venue?(venue, town)
+  form = normalise_text(venue)
+  place = normalise_text(town)
+  return true if form.empty?
+  return false if place.empty?
+  return true if form == place
+
+  form.split == place.split
+end
+
+def uk_postcode(value)
+  match = value.to_s.upcase.match(/\b([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\b/)
+  match && match[1].gsub(/\s+/, "")
+end
+
+def venue_matches?(venue, address, loc, town = nil)
+  return false unless loc.is_a?(Hash)
+
+  form = normalise_text([venue, address].compact.join(" "))
+  return false if form.empty? || form.start_with?("tba")
+  return false if town_like_venue?(venue, town) && address.to_s.strip.empty?
+
+  name = normalise_text(loc["name"])
+  loc_address = normalise_text(loc["address"])
+  return true if !name.empty? && form == name
+  return true if name.length >= 5 && compact_text(form).include?(compact_text(name))
+  return true if form.length >= 5 && compact_text(name).include?(compact_text(form))
+  return true if phrase_contains?(form, name) || phrase_contains?(name, form)
+
+  address_like = form.match?(/\d/) || uk_postcode("#{venue} #{address}")
+  if address_like && !loc_address.empty?
+    return true if phrase_contains?(form, loc_address) || phrase_contains?(loc_address, form)
+  end
+
+  form_postcode = uk_postcode("#{venue} #{address}")
+  loc_postcode = uk_postcode(loc["address"])
+  return true if form_postcode && loc_postcode && form_postcode == loc_postcode
+
+  town_tokens = tokens(town)
+  form_tokens = tokens(form) - town_tokens
+  name_tokens = tokens(name) - town_tokens
+  return true if name_tokens.any? && (name_tokens - form_tokens).empty?
+  return true if form_tokens.any? && (form_tokens - name_tokens).empty?
+
+  false
+end
+
+def normalise_signup(value)
+  text = value.to_s.strip
+  return "" if text.empty?
+
+  url = text[%r{https?://[^\s,]+}i]
+  url ||= text[%r{(?:www\.)[^\s,]+}i]
+  url ||= text[%r{(?:discord\.gg|facebook\.com|fb\.me|meetup\.com|eventbrite\.[^\s/]+)[^\s,]*}i]
+  return "" unless url
+
+  url = url.sub(/[).,;]+\z/, "")
+  url = "https://#{url}" unless url.match?(/\Ahttps?:\/\//i)
+  url
+end
+
+def fallback_signup(club)
+  data = club[:data]
+  %w[discord website meetup aftergame facebook].each do |key|
+    value = data[key].to_s.strip
+    return value unless value.empty?
+  end
+
+  %w[adhoc recurring].each do |kind|
+    Array(data.dig("events", kind)).reverse_each do |ev|
+      next unless ev.is_a?(Hash)
+
+      value = ev["signup"].to_s.strip
+      return value unless value.empty?
+    end
+  end
+
+  ""
+end
+
+def normalise_cost(value)
+  text = value.to_s.strip
+  return "" if text.empty?
+  return "Free" if text.match?(/\A0+(?:\.0+)?\z/)
+  return "£#{text.sub(/\.0+\z/, '')}" if text.match?(/\A\d+(?:\.\d+)?\z/)
+
+  text.sub(/£(\d+)\.00\b/, '£\1')
+end
+
+def signup_keys(value)
+  text = value.to_s.downcase
+  keys = []
+  shared_hosts = %w[eventbrite.co.uk eventbrite.com meetup.com facebook.com discord.com discord.gg docs.google.com forms.gle bit.ly aftergame.app]
+  text.scan(%r{https?://([^/\s]+)(/[^\s?#]*)?}i) do |host, path|
+    host = host.sub(/\Awww\./, "")
+    keys << host unless shared_hosts.include?(host)
+    first = path.to_s.split("/").reject(&:empty?).first
+    keys << "#{host}/#{first.downcase}" if first
+  end
+  text.scan(%r{discord\.gg/([a-z0-9]+)}i) { |code| keys << "discord:#{code[0]}" }
+  text.scan(%r{discord\.com/invite/([a-z0-9]+)}i) { |code| keys << "discord:#{code[0]}" }
+  keys.uniq
+end
+
+def club_signup_keys(club)
+  data = club[:data]
+  values = %w[website meetup facebook discord aftergame instagram].map { |key| data[key] }
+  %w[recurring adhoc special].each do |kind|
+    Array(data.dig("events", kind)).each do |ev|
+      values << ev["signup"] if ev.is_a?(Hash)
+    end
+  end
+  values.flat_map { |value| signup_keys(value) }.uniq
 end
 
 def sheet_csv_url(url, gid)
@@ -220,6 +380,30 @@ def load_clubs
   end.compact
 end
 
+def club_locations(club)
+  locations = []
+  hash = club[:data]["locations"]
+  if hash.is_a?(Hash)
+    hash.each do |key, loc|
+      locations << { key: key.to_s, loc: loc } if loc.is_a?(Hash)
+    end
+  end
+
+  %w[recurring adhoc special].each do |kind|
+    Array(club[:data].dig("events", kind)).each do |ev|
+      next unless ev.is_a?(Hash) && ev["location"].is_a?(Hash)
+
+      locations << { key: nil, loc: ev["location"] }
+    end
+  end
+
+  locations.uniq { |item| [normalise_text(item[:loc]["name"]), normalise_text(item[:loc]["address"])] }
+end
+
+def matching_locations(club, venue, address)
+  club_locations(club).select { |item| venue_matches?(venue, address, item[:loc], club[:based_in]) }
+end
+
 def find_club(clubs, row)
   group_id = row["group_id"].to_s.strip
   unless group_id.empty?
@@ -228,49 +412,58 @@ def find_club(clubs, row)
     return [:ambiguous, matches] if matches.size > 1
   end
 
-  name = row["group_name"].to_s.strip.downcase
-  town = row["based_in"].to_s.strip.downcase
-  matches = clubs.select do |club|
-    name_ok = name.empty? || club[:name].downcase == name
-    town_ok = town.empty? || club[:based_in].downcase == town
+  name = row["group_name"].to_s.strip
+  town = row["based_in"].to_s.strip
+  venue = row["venue"].to_s.strip
+  address = row["address"].to_s.strip
+  signup = normalise_signup(row["signup"])
+
+  candidates = clubs.select do |club|
+    name_ok = name.empty? || normalise_text(club[:name]) == normalise_text(name)
+    town_ok = town.empty? || towns_match?(club[:based_in], town)
     name_ok && town_ok && (!name.empty? || !town.empty?)
   end
-  return matches.first if matches.size == 1
-  return [:ambiguous, matches] if matches.size > 1
+
+  if candidates.empty? && !venue.empty?
+    venue_hits = clubs.select { |club| matching_locations(club, venue, address).any? }
+    return venue_hits.first if venue_hits.size == 1
+    return [:ambiguous, venue_hits] if venue_hits.size > 1
+  end
+
+  venue_hits = candidates.select { |club| matching_locations(club, venue, address).any? }
+  return venue_hits.first if venue_hits.size == 1
+  return [:ambiguous, venue_hits] if venue_hits.size > 1
+
+  form_keys = signup_keys(signup)
+  unless form_keys.empty?
+    signup_hits = candidates.select { |club| (club_signup_keys(club) & form_keys).any? }
+    return signup_hits.first if signup_hits.size == 1
+  end
+
+  return candidates.first if candidates.size == 1
+  return [:ambiguous, candidates] if candidates.size > 1
 
   nil
 end
 
-def find_location_key(club, venue, address)
-  locations = club[:data]["locations"]
-  return nil unless locations.is_a?(Hash) && locations.any?
+def find_location(club, venue, address, town)
+  matches = matching_locations(club, venue, address)
+  return matches.first if matches.size == 1
+  return [:ambiguous, matches] if matches.size > 1
 
-  venue_text = venue.to_s.strip.downcase
-  address_text = address.to_s.strip.downcase
-
-  locations.each do |key, loc|
-    next unless loc.is_a?(Hash)
-    return key if !venue_text.empty? && (key.to_s.downcase == venue_text || loc["name"].to_s.strip.downcase == venue_text)
-  end
-
-  unless address_text.empty?
-    locations.each do |key, loc|
-      next unless loc.is_a?(Hash)
-      loc_address = loc["address"].to_s.strip.downcase
-      return key if !loc_address.empty? && (loc_address.include?(address_text) || address_text.include?(loc_address))
-    end
-  end
-
-  return locations.keys.first if locations.size == 1 && venue_text.empty? && address_text.empty?
+  locations = club_locations(club)
+  return locations.first if locations.size == 1 && town_like_venue?(venue, town)
 
   nil
 end
 
 def detect_list_indent(yaml_text)
-  if yaml_text.match?(/^  - eventname:/) || yaml_text.match?(/^  - special_event_id:/)
-    { dash: "  ", field: "    " }
-  else
+  adhoc = yaml_text[/^  adhoc:\s*\n(.*?)(?=^  [a-z]|\z)/m, 1].to_s
+  sample = adhoc.empty? ? yaml_text : adhoc
+  if sample.match?(/^    - eventname:/) || sample.match?(/^    - special_event_id:/)
     { dash: "    ", field: "      " }
+  else
+    { dash: "  ", field: "    " }
   end
 end
 
@@ -280,6 +473,12 @@ def yaml_quote(value)
   return text if text.match?(/\A[A-Za-z0-9£$€.:\/?#\[\]@!$&'()*+,;=%_-]+\z/) && !text.match?(/\A\d+\z/)
 
   text.inspect
+end
+
+def yaml_scalar(value)
+  return value.to_s if value.is_a?(Numeric)
+
+  yaml_quote(value)
 end
 
 def adhoc_block(indent, event)
@@ -293,7 +492,16 @@ def adhoc_block(indent, event)
   lines << "#{field}startdate: #{event['startdate']}"
   lines << "#{field}starttime: #{event['starttime']}"
   lines << "#{field}endtime: #{event['endtime']}" unless event["endtime"].to_s.empty?
-  lines << "#{field}location: #{event['location']}"
+  if event["location"].is_a?(Hash)
+    lines << "#{field}location:"
+    %w[name address lat lng].each do |key|
+      next if event["location"][key].nil?
+
+      lines << "#{field}  #{key}: #{yaml_scalar(event['location'][key])}"
+    end
+  else
+    lines << "#{field}location: #{event['location']}"
+  end
   lines << "#{field}source: #{SOURCE_VALUE}"
   lines.join("\n")
 end
@@ -306,12 +514,18 @@ def event_blocks(yaml_text)
   end
   starts.each_with_index.map do |start, i|
     finish = i + 1 < starts.size ? starts[i + 1] : lines.size
+    ((start + 1)...finish).each do |index|
+      if lines[index].match?(/^  [a-z]/) || lines[index].match?(/^---\s*$/)
+        finish = index
+        break
+      end
+    end
     { start: start, finish: finish, text: lines[start...finish].join }
   end
 end
 
 def block_field(block_text, field)
-  match = block_text.match(/^\s*#{Regexp.escape(field)}:\s*(.*)$/)
+  match = block_text.match(/^\s*(?:-\s+)?#{Regexp.escape(field)}:\s*(.*)$/)
   return "" unless match
 
   match[1].to_s.strip.gsub(/\A['"]|['"]\z/, "")
@@ -319,11 +533,21 @@ end
 
 def replace_or_insert_field(block_text, field, value, indent)
   rendered = "#{indent}#{field}: #{value}"
-  if block_text.match?(/^\s*#{Regexp.escape(field)}:\s*/)
+  if block_text.match?(/^\s*-\s+#{Regexp.escape(field)}:\s*/)
+    block_text.sub(/^(\s*-\s+)#{Regexp.escape(field)}:\s*.*$/, "\\1#{field}: #{value}")
+  elsif block_text.match?(/^\s*#{Regexp.escape(field)}:\s*/)
     block_text.sub(/^\s*#{Regexp.escape(field)}:\s*.*$/, rendered)
   else
     block_text.sub(/\n?\z/, "\n#{rendered}\n")
   end
+end
+
+def parse_event_date(value)
+  return value if value.is_a?(Date)
+
+  Date.parse(value.to_s)
+rescue ArgumentError
+  nil
 end
 
 def find_existing_event(data, startdate)
@@ -333,11 +557,49 @@ def find_existing_event(data, startdate)
   events.find do |ev|
     next unless ev.is_a?(Hash)
 
-    date = ev["startdate"]
-    date = Date.parse(date.to_s) unless date.is_a?(Date)
-    date == startdate
-  rescue ArgumentError
-    false
+    parse_event_date(ev["startdate"]) == startdate
+  end
+end
+
+def existing_special_event_ids(data)
+  Array(data.dig("events", "adhoc")).filter_map do |ev|
+    ev["special_event_id"].to_s.strip if ev.is_a?(Hash)
+  end
+end
+
+def unique_special_event_id(data, startdate)
+  base = "blood-on-the-clocktower-#{startdate.strftime('%Y%m%d')}"
+  ids = existing_special_event_ids(data)
+  return base unless ids.include?(base)
+
+  suffix = 2
+  loop do
+    candidate = "#{base}-#{suffix}"
+    return candidate unless ids.include?(candidate)
+
+    suffix += 1
+  end
+end
+
+def recurring_covers?(club, startdate)
+  recurring = club[:data].dig("events", "recurring")
+  return false unless recurring.is_a?(Array)
+
+  range_start = RecurrenceRules::TZ.local_time(startdate.year, startdate.month, startdate.day, 0, 0, 0)
+  range_end = range_start + 86_400
+  recurring.any? do |ev|
+    next false unless ev.is_a?(Hash)
+
+    rrule = ev["rrule"].to_s.strip
+    next false if rrule.empty?
+
+    occurrences = RecurrenceRules.expand_recurrence(
+      ev["startdate"], ev["starttime"], ev["endtime"], rrule, range_start, range_end, exrule: ev["exrule"]
+    )
+    occurrences = RecurrenceRules.apply_exdates(occurrences, ev["exdate"])
+    occurrences.any? do |start_t, _end_t|
+      Date.new(start_t.year, start_t.month, start_t.day) == startdate
+    end
   end
 end
 
@@ -350,6 +612,20 @@ def append_adhoc(content, block)
     end
   end
 
+  lines = content.lines
+  adhoc_index = lines.index { |line| line.match?(/^  adhoc:\s*$/) }
+  if adhoc_index
+    insert_at = adhoc_index + 1
+    while insert_at < lines.size
+      line = lines[insert_at]
+      break if line.match?(/^  [a-z]/) || line.match?(/^---\s*$/)
+
+      insert_at += 1
+    end
+    lines.insert(insert_at, "#{block}\n")
+    return lines.join
+  end
+
   content.sub(/\n---\s*\z/, "\n#{block}\n---\n")
 end
 
@@ -360,15 +636,7 @@ def set_cleanup_flag(content, startdate)
   content.sub(/\A---\n/, "---\ndisplay_2026_cleanup_message: false\n")
 end
 
-def sort_needed?(data)
-  adhoc = data.dig("events", "adhoc")
-  return false unless adhoc.is_a?(Array)
-
-  dates = adhoc.map { |ev| ev.is_a?(Hash) ? ev["startdate"].to_s : "" }
-  dates != dates.sort
-end
-
-def process_row(clubs, mapped, raw, report, dry_run)
+def process_row(clubs, mapped, raw, report, dry_run, seen)
   row = {}
   mapped.each { |field, index| row[field] = cell(raw, index) }
 
@@ -380,39 +648,56 @@ def process_row(clubs, mapped, raw, report, dry_run)
 
   starttime = parse_hhmm(row["starttime"])
   unless starttime
-    report[:skipped] << "#{startdate}: missing or invalid start time for #{row['group_name']}"
+    report[:skipped] << "#{startdate}: missing or invalid start time for #{row['based_in']}"
     return
   end
 
   club = find_club(clubs, row)
   if club.nil?
-    report[:unmatched] << "#{startdate}: no group match for #{row['group_name'].inspect} / #{row['based_in'].inspect} / #{row['group_id'].inspect}"
+    report[:unmatched] << "#{startdate}: no group match for #{row['group_name'].inspect} / #{row['based_in'].inspect} / #{row['venue'].inspect}"
     return
   end
   if club.is_a?(Array) && club.first == :ambiguous
     names = club.last.map { |c| c[:slug] }.join(", ")
-    report[:unmatched] << "#{startdate}: ambiguous group match (#{names}) for #{row['group_name'].inspect}"
+    report[:unmatched] << "#{startdate}: ambiguous group match (#{names}) for #{row['based_in'].inspect} / #{row['venue'].inspect}"
     return
   end
 
-  location_key = find_location_key(club, row["venue"], row["address"])
-  unless location_key
+  location = find_location(club, row["venue"], row["address"], row["based_in"])
+  if location.nil?
     report[:unmatched] << "#{club[:slug]} #{startdate}: no matching location for venue #{row['venue'].inspect}"
+    return
+  end
+  if location.is_a?(Array) && location.first == :ambiguous
+    report[:unmatched] << "#{club[:slug]} #{startdate}: ambiguous location for venue #{row['venue'].inspect}"
+    return
+  end
+
+  seen_key = [club[:slug], startdate, starttime]
+  if seen[seen_key]
+    report[:unchanged] << "#{club[:slug]} #{startdate}: duplicate form row"
+    return
+  end
+  seen[seen_key] = true
+
+  if recurring_covers?(club, startdate)
+    report[:covered] << "#{club[:slug]} #{startdate}: already listed by a recurring series"
     return
   end
 
   eventname = row["eventname"].to_s.strip
   eventname = "Blood on the Clocktower" if eventname.empty?
   endtime = parse_hhmm(row["endtime"])
+  location_value = location[:key] || location[:loc]
   desired = {
     "eventname" => eventname,
-    "special_event_id" => "blood-on-the-clocktower-#{startdate.strftime('%Y%m%d')}",
-    "signup" => row["signup"].to_s.strip,
-    "cost" => row["cost"].to_s.strip,
+    "special_event_id" => unique_special_event_id(club[:data], startdate),
+    "signup" => normalise_signup(row["signup"]).then { |value| value.empty? ? fallback_signup(club) : value },
+    "cost" => normalise_cost(row["cost"]),
     "startdate" => startdate.iso8601,
     "starttime" => starttime,
     "endtime" => endtime,
-    "location" => location_key,
+    "location" => location_value,
     "source" => SOURCE_VALUE,
   }
 
@@ -442,7 +727,9 @@ def process_row(clubs, mapped, raw, report, dry_run)
     updated = replace_or_insert_field(updated, "cost", yaml_quote(desired["cost"]), indent[:field]) unless desired["cost"].empty?
     updated = replace_or_insert_field(updated, "starttime", desired["starttime"], indent[:field])
     updated = replace_or_insert_field(updated, "endtime", desired["endtime"], indent[:field]) if desired["endtime"]
-    updated = replace_or_insert_field(updated, "location", desired["location"], indent[:field])
+    unless desired["location"].is_a?(Hash)
+      updated = replace_or_insert_field(updated, "location", desired["location"], indent[:field])
+    end
     updated = replace_or_insert_field(updated, "source", SOURCE_VALUE, indent[:field])
 
     if updated == block[:text]
@@ -474,7 +761,7 @@ def parse_args(argv)
     opts.on("--csv FILE", "Local CSV export of the monthly form responses") { |v| options[:csv] = v }
     opts.on("--sheet URL", "Google Sheets URL for this month's responses") { |v| options[:sheet] = v }
     opts.on("--gid GID", "Sheet tab gid when using --sheet or --month") { |v| options[:gid] = v }
-    opts.on("--month MONTH", "Load the sheet URL from source/_data/google_form_sheets.yml") { |v| options[:month] = v }
+    opts.on("--month MONTH", "Load the stored CSV or sheet URL from source/_data/google_form_sheets.yml") { |v| options[:month] = v }
     opts.on("--dry-run", "Report changes without writing club files") { options[:dry_run] = true }
   end
   parser.parse!(argv)
@@ -490,6 +777,11 @@ def load_csv_text(options)
 
   if options[:month]
     entry = load_sheet_config(options[:month])
+    csv_rel = entry["csv"].to_s.strip
+    unless csv_rel.empty?
+      csv_path = File.expand_path(csv_rel, ROOT)
+      return File.read(csv_path) if File.exist?(csv_path)
+    end
     options[:sheet] ||= entry["url"]
     options[:gid] ||= entry["gid"]
   end
@@ -514,16 +806,17 @@ def main(argv)
   end
 
   clubs = load_clubs
-  report = { added: [], updated: [], unchanged: [], conflicts: [], unmatched: [], skipped: [] }
+  report = { added: [], updated: [], unchanged: [], covered: [], conflicts: [], unmatched: [], skipped: [] }
+  seen = {}
 
   table.each do |raw|
     next if raw.all? { |value| value.to_s.strip.empty? }
 
-    process_row(clubs, mapped, raw, report, options[:dry_run])
+    process_row(clubs, mapped, raw, report, options[:dry_run], seen)
   end
 
   puts(options[:dry_run] ? "Dry run — no files written." : "Import complete.")
-  %i[added updated unchanged conflicts unmatched skipped].each do |key|
+  %i[added updated unchanged covered conflicts unmatched skipped].each do |key|
     puts "#{key}: #{report[key].size}"
     report[key].each { |line| puts "  - #{line}" }
   end

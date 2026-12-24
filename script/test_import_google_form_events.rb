@@ -55,7 +55,7 @@ Dir.mktmpdir do |dir|
 
   env = { "BOTC_CLUBS_DIR" => clubs_dir }
   import = File.expand_path("import_google_form_events.rb", __dir__)
-  _out, err, status = Open3.capture3(env, "ruby", import, "--csv", csv_path)
+  _out, err, status = Open3.capture3(env, "bundle", "exec", "ruby", import, "--csv", csv_path)
   check(status.success?, "first import exits 0 (#{err})")
 
   data = YAML.safe_load(File.read(club_path).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
@@ -74,7 +74,7 @@ Dir.mktmpdir do |dir|
     Example Group,Leeds,2027-01-16,18:30,22:00,The King's Arms,£6,https://example.test/jan-amended
   CSV
 
-  _out, err, status = Open3.capture3(env, "ruby", import, "--csv", csv_path)
+  _out, err, status = Open3.capture3(env, "bundle", "exec", "ruby", import, "--csv", csv_path)
   check(status.success?, "re-process exits 0 (#{err})")
 
   data = YAML.safe_load(File.read(club_path).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
@@ -82,7 +82,192 @@ Dir.mktmpdir do |dir|
   check(updated && updated["cost"] == "£6", "re-process updates cost")
   check(updated && updated["signup"] == "https://example.test/jan-amended", "re-process updates signup")
   check(updated && updated["starttime"].to_s == "1830", "re-process updates start time")
+  check(updated && updated["eventname"] == "Blood on the Clocktower", "re-process keeps a single eventname field")
   check(data.dig("events", "adhoc").count { |ev| ev["startdate"].to_s == "2027-01-16" } == 1, "re-process does not duplicate the date")
+  check(File.read(club_path).scan(/eventname:/).size == 2, "re-process does not duplicate eventname keys")
+end
+
+Dir.mktmpdir do |dir|
+  clubs_dir = File.join(dir, "clubs")
+  FileUtils.mkdir_p(clubs_dir)
+
+  steam = <<~MD
+    ---
+    name: Steam Crane
+    based_in: Bristol
+    group_id: bristol-steam-crane
+    locations:
+      steam-crane:
+        name: The Steam Crane Pub
+        address: 4-6 North St, Bristol BS3 1HT
+        lat: 51.44
+        lng: -2.60
+    events:
+      adhoc:
+        - eventname: Games Night
+          special_event_id: games-night-20260326
+          signup: https://example.test/steam
+          cost: £3
+          startdate: 2026-03-26
+          starttime: 1900
+          location: steam-crane
+    ---
+  MD
+  replay = <<~MD
+    ---
+    name: Replay
+    based_in: Bristol
+    group_id: bristol-replay
+    locations:
+      replay:
+        name: Replay Board Game Cafe
+        address: 196 Cheltenham Rd, Bristol BS6 5RB
+        lat: 51.46
+        lng: -2.59
+    events:
+      adhoc:
+        - eventname: Blood on the Clocktower
+          special_event_id: blood-on-the-clocktower-20260911
+          signup: https://example.test/replay
+          cost: Unknown
+          startdate: 2026-09-11
+          starttime: 1800
+          location: replay
+    ---
+  MD
+  File.write(File.join(clubs_dir, "bristol-steam-crane.md"), steam)
+  File.write(File.join(clubs_dir, "bristol-replay.md"), replay)
+
+  csv_path = File.join(dir, "january-form.csv")
+  File.write(csv_path, <<~CSV)
+    Timestamp,Date,Town or City,Start time in a 24 hour clock,End time in a 24 hour clock,Venue,What kinds of games are being played?,Price,Sign up link
+    23/11/2026 13:35:25,01/01/2027,Bristol,13:00:00,19:00:00,The Steam Crane,Beginner Friendly,£4,https://discord.gg/example
+    22/12/2026 20:45:00,06/01/2027,Bristol,18:00:00,22:00:00,"Replay board games cafe, Cheltenham Road",Customs,£9.80,"None, just show up"
+  CSV
+
+  env = { "BOTC_CLUBS_DIR" => clubs_dir }
+  import = File.expand_path("import_google_form_events.rb", __dir__)
+  _out, err, status = Open3.capture3(env, "bundle", "exec", "ruby", import, "--csv", csv_path)
+  check(status.success?, "real form headers import exits 0 (#{err})")
+
+  steam_data = YAML.safe_load(File.read(File.join(clubs_dir, "bristol-steam-crane.md")).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
+  steam_event = steam_data.dig("events", "adhoc").find { |ev| ev["startdate"].to_s == "2027-01-01" }
+  check(!steam_event.nil?, "matches Bristol Steam Crane by town and venue")
+  check(steam_event && steam_event["starttime"].to_s == "1300", "parses HH:MM:SS start times")
+  check(steam_event && steam_event["source"] == "google-form", "marks real-form imports as google-form")
+
+  replay_data = YAML.safe_load(File.read(File.join(clubs_dir, "bristol-replay.md")).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
+  replay_event = replay_data.dig("events", "adhoc").find { |ev| ev["startdate"].to_s == "2027-01-06" }
+  check(!replay_event.nil?, "matches Replay when two Bristol groups share a town")
+  check(replay_event && replay_event["signup"] == "https://example.test/replay", "falls back to the club signup when the form has no URL")
+end
+
+Dir.mktmpdir do |dir|
+  clubs_dir = File.join(dir, "clubs")
+  FileUtils.mkdir_p(clubs_dir)
+  File.write(File.join(clubs_dir, "york-up-a-level.md"), <<~MD)
+    ---
+    name: Up A Level
+    based_in: York
+    group_id: york-up-a-level
+    website: https://www.upalevelyork.co.uk/
+    locations:
+      up-a-level:
+        name: Up A Level
+        address: 12 Feasegate, York, YO1 8SQ
+        lat: 53.96
+        lng: -1.08
+    events:
+      adhoc:
+        - eventname: Blood on the Clocktower
+          special_event_id: blood-on-the-clocktower-20261031
+          signup: https://up-a-level-events.netlify.app/
+          cost: £5
+          startdate: 2026-10-31
+          starttime: 1830
+          location: up-a-level
+    ---
+  MD
+  File.write(File.join(clubs_dir, "york-patch.md"), <<~MD)
+    ---
+    name: Patch
+    based_in: York
+    group_id: york-patch
+    locations:
+      the-bonding-warehouse:
+        name: Patch York
+        address: The Bonding Warehouse, York YO1 6FA
+        lat: 53.95
+        lng: -1.08
+    events:
+      adhoc:
+        - eventname: Clocktower at Patch
+          special_event_id: clocktower-at-patch-20260309
+          signup: https://discord.com/channels/1/2
+          cost: Unknown
+          startdate: 2026-03-09
+          starttime: 1800
+          location: the-bonding-warehouse
+    ---
+  MD
+  File.write(File.join(clubs_dir, "reading-pentahotel.md"), <<~MD)
+    ---
+    name: Reading Pentahotel
+    based_in: Reading
+    group_id: reading-pentahotel
+    meetup: https://www.meetup.com/reading-blood-on-the-clocktower-alternate-weekends/
+    events:
+      recurring:
+        - eventname: Reading Pentahotel
+          event_id: reading-pentahotel
+          signup: https://www.meetup.com/reading-blood-on-the-clocktower-alternate-weekends/
+          cost: Free
+          startdate: 2026-02-21
+          starttime: 1700
+          endtime: 2200
+          rrule: FREQ=MONTHLY;BYDAY=2SA;UNTIL=20261231T220000
+          location:
+            name: Pentahotel Reading
+            address: Oxford Rd, Reading RG1 7RH
+            lat: 51.45
+            lng: -0.97
+    ---
+  MD
+
+  csv_path = File.join(dir, "ambiguous.csv")
+  File.write(csv_path, <<~CSV)
+    Date,Town or City,Start time in a 24 hour clock,End time in a 24 hour clock,Venue,Price,Sign up link
+    16/01/2027,York,18:30:00,22:00:00,York,5,https://up-a-level-events.netlify.app/?e=abc
+    23/01/2027,Reading,15:00:00,23:00:00,TBA. Please check the Reading channels for updated info.,Free,https://www.meetup.com/reading-blood-on-the-clocktower-alternate-weekends/events/1
+  CSV
+
+  env = { "BOTC_CLUBS_DIR" => clubs_dir }
+  import = File.expand_path("import_google_form_events.rb", __dir__)
+  out, err, status = Open3.capture3(env, "bundle", "exec", "ruby", import, "--csv", csv_path)
+  check(!status.success?, "unmatched TBA venue exits 1")
+  check(out.include?("york-up-a-level 2027-01-16"), "uses the signup link when the venue is only the town (#{out} #{err})")
+  check(out.include?("no matching location") || out.include?("TBA"), "does not invent a venue for a TBA listing (#{out})")
+
+  york = YAML.safe_load(File.read(File.join(clubs_dir, "york-up-a-level.md")).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
+  check(york.dig("events", "adhoc").any? { |ev| ev["startdate"].to_s == "2027-01-16" }, "adds the York Up A Level date")
+  patch = YAML.safe_load(File.read(File.join(clubs_dir, "york-patch.md")).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
+  check(patch.dig("events", "adhoc").none? { |ev| ev["startdate"].to_s == "2027-01-16" }, "does not assign the York town venue to Patch")
+  reading = YAML.safe_load(File.read(File.join(clubs_dir, "reading-pentahotel.md")).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
+  check(reading.dig("events", "adhoc").nil? || reading.dig("events", "adhoc").none? { |ev| ev["startdate"].to_s == "2027-01-23" }, "leaves the TBA Reading date unmatched")
+
+  csv_path = File.join(dir, "reading.csv")
+  File.write(csv_path, <<~CSV)
+    Date,Town or City,Start time in a 24 hour clock,End time in a 24 hour clock,Venue,Price,Sign up link
+    09/01/2027,Reading,15:00:00,23:00:00,Pentahotel,Free,https://www.meetup.com/reading-blood-on-the-clocktower-alternate-weekends/events/1
+  CSV
+  _out, err, status = Open3.capture3(env, "bundle", "exec", "ruby", import, "--csv", csv_path)
+  check(status.success?, "inline-location import exits 0 (#{err})")
+  reading_text = File.read(File.join(clubs_dir, "reading-pentahotel.md"))
+  check(reading_text.match?(/^  adhoc:\n    - eventname:/), "inserts adhoc events under adhoc when the club previously had only recurring")
+  reading = YAML.safe_load(reading_text.split(/^---\s*$/, 3)[1], permitted_classes: [Date])
+  added = reading.dig("events", "adhoc")&.find { |ev| ev["startdate"].to_s == "2027-01-09" }
+  check(!added.nil?, "adds the Reading Pentahotel date as adhoc")
+  check(added && added["location"].is_a?(Hash) && added["location"]["name"] == "Pentahotel Reading", "copies the existing inline venue")
 end
 
 if $failures.positive?

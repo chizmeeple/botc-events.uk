@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: "Blood on the Covtower"
 based_in: "Coventry"
 image: ""
@@ -38,4 +39,13 @@ events:
       starttime: 1900
       endtime: 2300
       location: "the-yard"
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270113
+      signup: https://bloodonthecovtower.co.uk
+      cost: Free
+      startdate: 2027-01-13
+      starttime: 1900
+      endtime: 2300
+      location: the-yard
+      source: google-form
 ---

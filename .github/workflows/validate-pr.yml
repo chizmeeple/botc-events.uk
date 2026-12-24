@@ -54,7 +54,7 @@ jobs:
         run: bundle exec ruby script/test_calendar_ics.rb
 
       - name: Test Google Form importer
-        run: ruby script/test_import_google_form_events.rb
+        run: bundle exec ruby script/test_import_google_form_events.rb
 
       - name: Build site
         run: bundle exec jekyll build

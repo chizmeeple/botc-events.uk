@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Blood on the Clocktower
 based_in: Halifax
 group_id: halifax-blood-on-the-clocktower
@@ -74,4 +74,22 @@ events:
       starttime: 1500
       endtime: 2300
       location: shadowdust
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270117
+      signup: https://discord.gg/PUTkJXwUJY
+      cost: Free
+      startdate: 2027-01-17
+      starttime: 1400
+      endtime: 2200
+      location: shadowdust
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270131
+      signup: https://discord.gg/PUTkJXwUJY
+      cost: Free
+      startdate: 2027-01-31
+      starttime: 1400
+      endtime: 2200
+      location: shadowdust
+      source: google-form
 ---

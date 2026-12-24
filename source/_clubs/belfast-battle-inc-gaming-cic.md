@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: "Battle Inc Gaming CIC"
 based_in: "Belfast"
 # Optional: group_id — omit when the stable id matches this file's slug (without .md).
@@ -147,4 +147,49 @@ events:
       starttime: 1700
       endtime: 2359
       location: "battle-inc-gaming"
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270101
+      signup: http://www.battleinc.co.uk/
+      cost: "£6 for non members, Free"
+      startdate: 2027-01-01
+      starttime: 1700
+      endtime: 2355
+      location: battle-inc-gaming
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270108
+      signup: http://www.battleinc.co.uk/
+      cost: "£6 for non members"
+      startdate: 2027-01-08
+      starttime: 1800
+      endtime: 2355
+      location: battle-inc-gaming
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270115
+      signup: http://www.battleinc.co.uk/
+      cost: "£6 for non members"
+      startdate: 2027-01-15
+      starttime: 1800
+      endtime: 2355
+      location: battle-inc-gaming
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270122
+      signup: http://www.battleinc.co.uk/
+      cost: "£6 for non members"
+      startdate: 2027-01-22
+      starttime: 1800
+      endtime: 2355
+      location: battle-inc-gaming
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270129
+      signup: http://www.battleinc.co.uk/
+      cost: "£6 for non members"
+      startdate: 2027-01-29
+      starttime: 1800
+      endtime: 2355
+      location: battle-inc-gaming
+      source: google-form
 ---

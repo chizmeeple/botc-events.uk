@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: Waterstones Cambridge
 based_in: Cambridge
 group_id: cambridge-waterstones
@@ -129,4 +130,13 @@ events:
     endtime: 2130
     location: waterstones-cambridge
     special_event_id: botc-at-cambridge-waterstones-20261113
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270115
+    signup: https://www.eventbrite.co.uk/e/board-game-night-in-cambridge-tickets-2007056950367
+    cost: £5-7
+    startdate: 2027-01-15
+    starttime: 1730
+    endtime: 2130
+    location: waterstones-cambridge
+    source: google-form
 ---

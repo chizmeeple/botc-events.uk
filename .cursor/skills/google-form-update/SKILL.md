@@ -17,9 +17,12 @@ the browser unless the sheet cannot be downloaded and a CSV export is needed.
 
 ## First action
 
-1. If the user pasted a CSV, save it under `/tmp` and import that file.
+1. If the user pasted or uploaded a CSV, save it as
+   `google-form/YYYY-MM.csv`, point that month at the file in
+   `source/_data/google_form_sheets.yml`, and import with `--csv`.
 2. If the user pasted a Sheets URL, add or update the month in
    `source/_data/google_form_sheets.yml`, then import with `--sheet`.
+   If the sheet requires Google sign-in, ask for a CSV export.
 3. If the user says to re-process a month, run the importer again for that
    month. Re-running updates existing `google-form` events and does not
    duplicate dates.
@@ -34,10 +37,10 @@ From the repo root:
 PS1='> ' zsh --no-rcs -c './script/import-google-form --month 2027-01'
 ```
 
-Or with a local export when the sheet requires sign-in:
+Or with a CSV export when the sheet requires sign-in:
 
 ```bash
-PS1='> ' zsh --no-rcs -c './script/import-google-form --csv /tmp/january-2027.csv'
+PS1='> ' zsh --no-rcs -c './script/import-google-form --csv google-form/2027-01.csv'
 ```
 
 Use `--dry-run` first when the sheet is unfamiliar.

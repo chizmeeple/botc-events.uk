@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: Blood on the Clocktower at The Gregson
 based_in: Lancaster
 group_id: lancaster-the-gregson
@@ -76,4 +77,13 @@ events:
       starttime: 1830
       endtime: 2200
       location: the-gregson
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270113
+      signup: https://gregson.co.uk/series/blood-on-the-clocktower/
+      cost: £5
+      startdate: 2027-01-13
+      starttime: 1830
+      endtime: 2200
+      location: the-gregson
+      source: google-form
 ---

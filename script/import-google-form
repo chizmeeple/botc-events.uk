@@ -19,10 +19,10 @@ if [ -f .ruby-version ]; then
     chruby "$(cat .ruby-version)"
 fi
 
-ruby script/import_google_form_events.rb "$@"
+bundle exec ruby script/import_google_form_events.rb "$@"
 ruby script/validate_clubs.rb
-ruby script/generate_events.rb
+bundle exec ruby script/generate_events.rb
 ruby script/validate_events.rb
-ruby script/generate_special_events.rb
-ruby script/generate_calendar_ics.rb
-ruby script/validate_calendar_ics.rb
+bundle exec ruby script/generate_special_events.rb
+bundle exec ruby script/generate_calendar_ics.rb
+bundle exec ruby script/validate_calendar_ics.rb

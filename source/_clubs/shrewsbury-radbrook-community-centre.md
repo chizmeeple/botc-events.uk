@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: "Radbrook Community Centre"
 based_in: "Shrewsbury"
 # Optional: group_id — omit when the stable id matches this file's slug (without .md).
@@ -58,4 +58,13 @@ events:
       starttime: 1200
       endtime: 2000
       location: "radbrook-community-centre"
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270115
+      signup: https://www.facebook.com/clocktowershrewsbury/?locale=sw_KE
+      cost: "First Free £8 after"
+      startdate: 2027-01-15
+      starttime: 1830
+      endtime: 2230
+      location: radbrook-community-centre
+      source: google-form
 ---

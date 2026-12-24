@@ -10,7 +10,7 @@ unless the testing calendar is being retired.
 
 ## Public calendar
 
-People already rely on the public calendar **BOTC in-person Events UK**:
+The planned public sync target is **BOTC in-person Events UK**:
 
 - Calendar ID: `09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group.calendar.google.com`
 - Public page: https://calendar.google.com/calendar/embed?src=09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455%40group.calendar.google.com

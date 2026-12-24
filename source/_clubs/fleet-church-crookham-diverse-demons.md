@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Diverse Demons
 based_in: Crookham Village (Fleet)
 group_id: fleet-church-crookham-diverse-demons
@@ -46,4 +46,22 @@ events:
     endtime: 2230
     location: crookham-street-social-club
     special_event_id: blood-on-the-clocktower-20260729
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270106
+    signup: https://diversedemons.org
+    cost: "£1.50 suggested contribution (optional)"
+    startdate: 2027-01-06
+    starttime: 1915
+    endtime: 2215
+    location: crookham-street-social-club
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270120
+    signup: https://diversedemons.org
+    cost: "£1.50 suggested contribution (optional)"
+    startdate: 2027-01-20
+    starttime: 1915
+    endtime: 2215
+    location: crookham-street-social-club
+    source: google-form
 ---

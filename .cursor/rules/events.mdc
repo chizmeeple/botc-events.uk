@@ -187,8 +187,8 @@ Follow `.cursor/skills/club-discord-update/SKILL.md`. In short:
 ### Add events from a monthly Google Form spreadsheet
 
 Follow `.cursor/skills/google-form-update/SKILL.md`. Spreadsheet listings use
-`source: google-form`. Re-run the importer when a month's sheet has late
-updates or amendments.
+`source: google-form`. Prefer a CSV export when the monthly sheet is private.
+Re-run the importer when a month's sheet has late updates or amendments.
 
 ### Add events from a GitHub issue or pull request
 
