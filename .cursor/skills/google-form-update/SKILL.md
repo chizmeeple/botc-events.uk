@@ -53,7 +53,14 @@ The importer:
 - updates a same-day `google-form` event on re-process
 - leaves Discord, GitHub, and unmarked events unchanged and reports the conflict
 
-If a row cannot be matched, stop and report it. Do not invent a group or venue.
+If a row cannot be matched, ask what to do with that row before changing the
+directory. Offer:
+
+- create a new group
+- add it to a named existing group
+- create a message to raise in Discord
+
+Do not invent a group or venue until the user chooses.
 
 ## Discord pastes
 

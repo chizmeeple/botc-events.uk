@@ -27,6 +27,19 @@ events:
         lat: 51.45486166562228
         lng: -0.9781043795507257
       source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270123
+      signup: https://www.meetup.com/reading-blood-on-the-clocktower-alternate-weekends/events/317913977/?slug=reading-blood-on-the-clocktower-alternate-weekends&eventId=317913939
+      cost: Free
+      startdate: 2027-01-23
+      starttime: 1500
+      endtime: 2300
+      location:
+        name: "Pentahotel Reading"
+        address: "Oxford Rd, Reading RG1 7RH"
+        lat: 51.45486166562228
+        lng: -0.9781043795507257
+      source: google-form
   recurring:
     - eventname: Reading Pentahotel
       signup: https://www.meetup.com/reading-blood-on-the-clocktower-alternate-weekends/
