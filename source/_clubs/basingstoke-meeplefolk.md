@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Meeplefolk
 based_in: Basingstoke
 group_id: basingstoke-meeplefolk
@@ -86,4 +86,49 @@ events:
       starttime: 1800
       endtime: 2300
       location: wote-street-club
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270105
+      signup: https://aftergame.app/groups/meeplefolk
+      cost: £4
+      startdate: 2027-01-05
+      starttime: 1800
+      endtime: 2200
+      location: wote-street-club
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270124
+      signup: https://aftergame.app/groups/meeplefolk
+      cost: £4
+      startdate: 2027-01-24
+      starttime: 1800
+      endtime: 2200
+      location: wote-street-club
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270112
+      signup: https://aftergame.app/groups/meeplefolk
+      cost: £4
+      startdate: 2027-01-12
+      starttime: 1800
+      endtime: 2200
+      location: wote-street-club
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270119
+      signup: https://aftergame.app/groups/meeplefolk
+      cost: £4
+      startdate: 2027-01-19
+      starttime: 1800
+      endtime: 2200
+      location: wote-street-club
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270126
+      signup: https://aftergame.app/groups/meeplefolk
+      cost: £4
+      startdate: 2027-01-26
+      starttime: 1800
+      endtime: 2200
+      location: wote-street-club
+      source: google-form
 ---

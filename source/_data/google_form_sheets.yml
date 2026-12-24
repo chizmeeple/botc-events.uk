@@ -1,0 +1,10 @@
+# Monthly Google Form response sheets. Each month uses a new spreadsheet URL.
+# Re-run script/import_google_form_events.rb after late updates or amendments.
+#
+# Prefer a CSV export when the sheet requires Google sign-in. --month uses the
+# stored csv path when that file exists, otherwise it tries the sheet URL.
+sheets:
+  - month: 2027-01
+    url: "https://docs.google.com/spreadsheets/d/1Db9UKEems0QsGkHuWK_5u9AMWDn9PilJevQih8h1BQ4/edit?gid=258050674"
+    gid: "258050674"
+    csv: google-form/2027-01.csv

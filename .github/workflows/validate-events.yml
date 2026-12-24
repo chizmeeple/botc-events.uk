@@ -30,3 +30,15 @@ jobs:
 
       - name: Validate rendered_special_events.json
         run: ruby script/validate_special_events.rb
+
+      - name: Validate calendar ICS feed
+        run: bundle exec ruby script/validate_calendar_ics.rb
+
+      - name: Test event source and calendar description helpers
+        run: ruby script/test_event_source.rb
+
+      - name: Test calendar ICS builders
+        run: bundle exec ruby script/test_calendar_ics.rb
+
+      - name: Test Google Form importer
+        run: bundle exec ruby script/test_import_google_form_events.rb

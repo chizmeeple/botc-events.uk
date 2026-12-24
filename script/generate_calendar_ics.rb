@@ -12,13 +12,16 @@ require "date"
 require "time"
 
 require_relative "calendar_uid"
+require_relative "calendar_description"
+require_relative "event_source"
 require_relative "recurrence_rules"
 
 SITE_URL = "https://botc-events.uk"
 CALENDAR_PREFIX = "🕯️🎭"
 LONDON_TZID = "Europe/London"
-# Plain-text version of source/_includes/events-disclaimer.html for calendar clients.
-EXTERNAL_CONTENT_NOTICE = "Signup and ticket links go to other websites we don't control, and we aren't responsible for their content. Please confirm details with the organisers and buy any tickets before travelling."
+CALENDAR_CATEGORY = "botc-events.uk"
+ROOT = File.expand_path("..", __dir__)
+DISCORD_LINK = EventSource.discord_link_from_config(ROOT)
 
 def calendar_summary(text)
   t = text.to_s.strip
@@ -48,8 +51,19 @@ def row_uid(row)
   CalendarUid.ical_uid(group_id: gid, event_id: eid, special_event_id: sid)
 end
 
-def assign_description(event, parts)
-  event.description = (parts + [EXTERNAL_CONTENT_NOTICE]).join("\n\n")
+def assign_calendar_identity(event, row)
+  event.categories = [CALENDAR_CATEGORY]
+  event.append_custom_property("X-BOTC-EVENTS-UK", "TRUE")
+  event.append_custom_property("X-BOTC-EVENTS-SOURCE", EventSource.normalise(row["source"]))
+end
+
+def assign_description(event, row, page_url, end_time_missing)
+  event.description = CalendarDescription.build(
+    row,
+    page_url: page_url,
+    discord_link: DISCORD_LINK,
+    end_time_missing: end_time_missing
+  )
 end
 
 def ical_london_datetime(time)
@@ -74,6 +88,7 @@ def build_club_oneoff_event(row, feed_updated)
   event.uid = row_uid(row)
   event.dtstamp = Icalendar::Values::DateTime.new(feed_updated, "tzid" => "UTC")
   event.last_modified = feed_updated
+  assign_calendar_identity(event, row)
 
   parts = []
   parts << row["club_name"].to_s if row["club_name"].to_s.strip != ""
@@ -82,14 +97,9 @@ def build_club_oneoff_event(row, feed_updated)
   end
   event.location = parts.join(", ") if parts.any?
 
-  desc_parts = []
-  desc_parts << row["club_name"].to_s if row["club_name"].to_s.strip != ""
-  desc_parts << "Cost: #{row["cost"]}" if row["cost"].to_s.strip != ""
-  desc_parts << "Sign up: #{row["signup"]}" if row["signup"].to_s.strip != ""
   slug = row["slug"].to_s.strip
-  desc_parts << "#{SITE_URL}/clubs/#{slug}/" if slug != ""
-  desc_parts << "End time estimated" if end_time_missing
-  assign_description(event, desc_parts)
+  page_url = slug != "" ? "#{SITE_URL}/clubs/#{slug}/" : ""
+  assign_description(event, row, page_url, end_time_missing)
 
   if row["signup"].to_s.strip != ""
     event.url = row["signup"]
@@ -153,6 +163,7 @@ def build_recurring_series_event(rows, feed_updated)
   event.uid = CalendarUid.ical_uid(group_id: first["group_id"], event_id: first["event_id"])
   event.dtstamp = Icalendar::Values::DateTime.new(feed_updated, "tzid" => "UTC")
   event.last_modified = feed_updated
+  assign_calendar_identity(event, first)
 
   parts = []
   parts << first["club_name"].to_s if first["club_name"].to_s.strip != ""
@@ -161,14 +172,9 @@ def build_recurring_series_event(rows, feed_updated)
   end
   event.location = parts.join(", ") if parts.any?
 
-  desc_parts = []
-  desc_parts << first["club_name"].to_s if first["club_name"].to_s.strip != ""
-  desc_parts << "Cost: #{first["cost"]}" if first["cost"].to_s.strip != ""
-  desc_parts << "Sign up: #{first["signup"]}" if first["signup"].to_s.strip != ""
   slug = first["slug"].to_s.strip
-  desc_parts << "#{SITE_URL}/clubs/#{slug}/" if slug != ""
-  desc_parts << "End time estimated" if end_time_missing
-  assign_description(event, desc_parts)
+  page_url = slug != "" ? "#{SITE_URL}/clubs/#{slug}/" : ""
+  assign_description(event, first, page_url, end_time_missing)
 
   if first["signup"].to_s.strip != ""
     event.url = first["signup"]
@@ -195,6 +201,7 @@ def build_special_ics_event(row, feed_updated)
   event.uid = row_uid(row)
   event.dtstamp = Icalendar::Values::DateTime.new(feed_updated, "tzid" => "UTC")
   event.last_modified = feed_updated
+  assign_calendar_identity(event, row)
 
   parts = []
   name = row["eventname"].to_s.strip
@@ -204,13 +211,9 @@ def build_special_ics_event(row, feed_updated)
   end
   event.location = parts.join(", ") if parts.any?
 
-  desc_parts = []
-  desc_parts << row["eventname"].to_s if row["eventname"].to_s.strip != ""
-  desc_parts << "Cost: #{row["cost"]}" if row["cost"].to_s.strip != ""
   slug = row["slug"].to_s.strip
-  desc_parts << "#{SITE_URL}/special/#{slug}/" if slug != ""
-  desc_parts << "End time estimated" if end_time_missing
-  assign_description(event, desc_parts)
+  page_url = slug != "" ? "#{SITE_URL}/special/#{slug}/" : ""
+  assign_description(event, row, page_url, end_time_missing)
 
   event.url = "#{SITE_URL}/special/#{slug}/" if slug != ""
 

@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: "The Wolves of Ravenswood"
 based_in: "Warrington"
 # Optional: group_id — omit when the stable id matches this file's slug (without .md).
@@ -52,6 +52,24 @@ events:
       starttime: 1900
       endtime: 2300
       location: "the-horseshoe-inn"
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270104
+      signup: https://discord.gg/fCKuMUpGzU
+      cost: "Free entry"
+      startdate: 2027-01-04
+      starttime: 1900
+      endtime: 2300
+      location: the-horseshoe-inn
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270119
+      signup: https://discord.gg/fCKuMUpGzU
+      cost: "Free entry"
+      startdate: 2027-01-19
+      starttime: 1900
+      endtime: 2300
+      location: the-horseshoe-inn
+      source: google-form
   recurring:
     - eventname: "Blood on the Clocktower"
       event_id: "wolves-ravenswood-first-monday"

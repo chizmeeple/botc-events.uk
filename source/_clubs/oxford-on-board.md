@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: Oxford On Board
 based_in: Oxford
 group_id: oxford-on-board
@@ -546,4 +547,94 @@ events:
     starttime: 1900
     location: westgate-social
     special_event_id: blood-on-the-clocktower-westgate-social-base-3-20261221
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270104
+    signup: https://discord.gg/pUZYFneFN3
+    cost: Free
+    startdate: 2027-01-04
+    starttime: 1900
+    endtime: 2200
+    location: westgate-social
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270113
+    signup: https://discord.gg/pUZYFneFN3
+    cost: Free
+    startdate: 2027-01-13
+    starttime: 1900
+    endtime: 2200
+    location: westgate-social
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270118
+    signup: https://discord.gg/pUZYFneFN3
+    cost: Free
+    startdate: 2027-01-18
+    starttime: 1900
+    endtime: 2200
+    location: westgate-social
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270127
+    signup: https://discord.gg/pUZYFneFN3
+    cost: Free
+    startdate: 2027-01-27
+    starttime: 1900
+    endtime: 2200
+    location: westgate-social
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270131
+    signup: https://discord.gg/pUZYFneFN3
+    cost: £5
+    startdate: 2027-01-31
+    starttime: 1130
+    endtime: 1900
+    location: wig-and-pen
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270106
+    signup: https://discord.gg/FGyJnq5Usx
+    cost: Free
+    startdate: 2027-01-06
+    starttime: 1900
+    endtime: 2300
+    location: crown-pub
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270111
+    signup: https://discord.gg/FGyJnq5Usx
+    cost: Free
+    startdate: 2027-01-11
+    starttime: 1900
+    endtime: 2300
+    location: chequers-pub
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270120
+    signup: https://discord.gg/FGyJnq5Usx
+    cost: Free
+    startdate: 2027-01-20
+    starttime: 1900
+    endtime: 2300
+    location: crown-pub
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270125
+    signup: https://discord.gg/FGyJnq5Usx
+    cost: Free
+    startdate: 2027-01-25
+    starttime: 1900
+    endtime: 2300
+    location: chequers-pub
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270103
+    signup: https://discord.gg/FGyJnq5Usx
+    cost: £5
+    startdate: 2027-01-03
+    starttime: 1130
+    endtime: 2300
+    location: wig-and-pen
+    source: google-form
 ---

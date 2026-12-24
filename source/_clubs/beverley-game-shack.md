@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: The Game Shack
 based_in: Beverley (East Yorkshire)
 group_id: beverley-game-shack
@@ -281,4 +282,49 @@ events:
     endtime: 2100
     location: the-game-shack
     special_event_id: blood-on-the-clocktower-20261218
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270102
+    signup: https://the-game-shack.sumupstore.com/product/blood-on-the-clocktower-saturday-02-jan-1-4pm
+    cost: £3
+    startdate: 2027-01-02
+    starttime: 1300
+    endtime: 1600
+    location: the-game-shack
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270103
+    signup: https://the-game-shack.sumupstore.com/product/blood-on-the-clocktower-sunday-03-jan-1-4pm
+    cost: £3
+    startdate: 2027-01-03
+    starttime: 1300
+    endtime: 1600
+    location: the-game-shack
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270108
+    signup: https://the-game-shack.sumupstore.com/product/blood-on-the-clocktower-friday-08-jan-6-30-9pm
+    cost: £3
+    startdate: 2027-01-08
+    starttime: 1830
+    endtime: 2100
+    location: the-game-shack
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270115
+    signup: https://the-game-shack.sumupstore.com/product/blood-on-the-clocktower-friday-15-jan-6-30-9pm
+    cost: £3
+    startdate: 2027-01-15
+    starttime: 1830
+    endtime: 2100
+    location: the-game-shack
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270122
+    signup: https://the-game-shack.sumupstore.com/product/blood-on-the-clocktower-friday-22-jan-6-30-9pm
+    cost: £3
+    startdate: 2027-01-22
+    starttime: 1830
+    endtime: 2100
+    location: the-game-shack
+    source: google-form
 ---

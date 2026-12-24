@@ -64,4 +64,7 @@ events:
       starttime: 1800
       endtime: 2200
       location: "the-name"
+      # Optional on new events. Omit on existing events (implicit unknown).
+      # Valid values: google-form, discord-channel, github-update, other
+      # source: discord-channel
 ---

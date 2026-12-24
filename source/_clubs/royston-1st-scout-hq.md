@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: Royston Clocktower Group
 based_in: Royston
 group_id: royston-1st-scout-hq
@@ -111,4 +112,13 @@ events:
     endtime: 2200
     location: scout-hq
     special_event_id: blood-on-the-clocktower-20261211
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270129
+    signup: https://www.facebook.com/groups/659214939540003/events
+    cost: "£2 pp"
+    startdate: 2027-01-29
+    starttime: 1830
+    endtime: 2230
+    location: scout-hq
+    source: google-form
 ---

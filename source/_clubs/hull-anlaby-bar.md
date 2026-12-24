@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Anlaby Bar
 based_in: Hull
 group_id: hull-anlaby-bar
@@ -84,6 +84,15 @@ events:
       endtime: 2300
       location: beal-homes
       special_event_id: blood-on-the-clocktower-20261213
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270110
+      signup: https://www.facebook.com/share/g/1GFRJyzEdy/
+      cost: "Free entry"
+      startdate: 2027-01-10
+      starttime: 1800
+      endtime: 2300
+      location: anlaby-bar
+      source: google-form
   recurring:
     - eventname: Blood on the Clocktower
       signup: https://www.facebook.com/share/14VSN5of6GJ/

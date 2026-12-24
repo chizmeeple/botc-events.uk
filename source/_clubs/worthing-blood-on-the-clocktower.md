@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: Blood on the Clocktower
 based_in: Worthing
 group_id: worthing-blood-on-the-clocktower
@@ -272,4 +273,31 @@ events:
     endtime: 2200
     location: g-zone
     special_event_id: blood-on-the-clocktower-20261219
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270109
+    signup: https://buytickets.at/bloodontheclocktowerworthing
+    cost: Free
+    startdate: 2027-01-09
+    starttime: 1900
+    endtime: 2300
+    location: g-zone
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270123
+    signup: https://buytickets.at/bloodontheclocktowerworthing
+    cost: Free
+    startdate: 2027-01-23
+    starttime: 1900
+    endtime: 2300
+    location: g-zone
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270130
+    signup: https://buytickets.at/bloodontheclocktowerworthing
+    cost: Free
+    startdate: 2027-01-30
+    starttime: 1900
+    endtime: 2300
+    location: g-zone
+    source: google-form
 ---

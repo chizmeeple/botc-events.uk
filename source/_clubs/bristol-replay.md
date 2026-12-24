@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Replay
 based_in: Bristol
 group_id: bristol-replay
@@ -44,4 +44,31 @@ events:
       starttime: 1800
       endtime: 2200
       location: replay
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270106
+      signup: https://meetu.ps/e/Qt3qY/TYtG1/i
+      cost: £9.80
+      startdate: 2027-01-06
+      starttime: 1800
+      endtime: 2200
+      location: replay
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270113
+      signup: https://meetu.ps/e/Qt3qY/TYtG1/i
+      cost: £9.80
+      startdate: 2027-01-13
+      starttime: 1800
+      endtime: 2200
+      location: replay
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270120
+      signup: https://meetu.ps/e/Qt3r9/TYtG1/i
+      cost: £9.80
+      startdate: 2027-01-20
+      starttime: 1800
+      endtime: 2200
+      location: replay
+      source: google-form
 ---
