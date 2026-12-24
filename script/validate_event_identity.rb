@@ -7,7 +7,15 @@
 require "yaml"
 require "date"
 
+require_relative "event_source"
+
 ID_PART = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
+
+def validate_event_source!(label, value, errors)
+  return if EventSource.valid?(value)
+
+  errors << "#{label}: source must be one of #{EventSource::VALID_SOURCES.join(', ')} (or omitted), got #{value.inspect}"
+end
 
 def extract_frontmatter(path)
   content = File.read(path)
@@ -67,6 +75,7 @@ Dir.glob(File.join(clubs_dir, "*.md")).sort.each do |path|
     eid = ev["event_id"]
     validate_id_string!("events.recurring[].event_id in #{slug}.md (#{ev['eventname']})", eid)
     event_ids << eid.strip
+    validate_event_source!("events.recurring[] in #{slug}.md (#{ev['eventname']})", ev["source"], errors) if ev.key?("source")
   end
 
   (adhoc || []).each do |ev|
@@ -75,6 +84,7 @@ Dir.glob(File.join(clubs_dir, "*.md")).sort.each do |path|
     sid = ev["special_event_id"]
     validate_id_string!("events.adhoc[].special_event_id in #{slug}.md (#{ev['eventname']})", sid)
     special_ids << sid.strip
+    validate_event_source!("events.adhoc[] in #{slug}.md (#{ev['eventname']})", ev["source"], errors) if ev.key?("source")
   end
 
   dups = event_ids.group_by(&:itself).select { |_, v| v.size > 1 }.keys
@@ -114,6 +124,7 @@ if Dir.exist?(special_dir)
 
       sid = ev["special_event_id"]
       validate_id_string!("events.special[].special_event_id in _special_events/#{slug}.md", sid)
+      validate_event_source!("events.special[] in _special_events/#{slug}.md", ev["source"], errors) if ev.key?("source")
     end
 
     ids = special_list.map { |ev| ev.is_a?(Hash) ? ev["special_event_id"]&.strip : nil }.compact

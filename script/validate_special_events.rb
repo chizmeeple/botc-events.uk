@@ -10,6 +10,8 @@
 
 require "json"
 
+require_relative "event_source"
+
 path = ARGV[0] || File.expand_path("../source/_data/rendered_special_events.json", __dir__)
 
 unless File.exist?(path)
@@ -72,6 +74,10 @@ all_upcoming.each_with_index do |evt, i|
     if evt[key].nil?
       errors << "all_upcoming[#{i}] missing \"#{key}\""
     end
+  end
+
+  if evt.key?("source") && !EventSource.known?(evt["source"])
+    errors << "all_upcoming[#{i}] invalid \"source\" #{evt['source'].inspect}"
   end
 
   loc = evt["location"]

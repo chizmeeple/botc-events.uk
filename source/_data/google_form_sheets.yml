@@ -1,0 +1,9 @@
+# Monthly Google Form response sheets. Each month uses a new spreadsheet URL.
+# Re-run script/import_google_form_events.rb after late updates or amendments.
+#
+# The live January 2027 sheet currently requires Google sign-in. Export that
+# tab as CSV and pass --csv if the URL cannot be fetched.
+sheets:
+  - month: 2027-01
+    url: "https://docs.google.com/spreadsheets/d/1Db9UKEems0QsGkHuWK_5u9AMWDn9PilJevQih8h1BQ4/edit?gid=258050674"
+    gid: "258050674"

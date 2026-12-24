@@ -6,8 +6,9 @@ Cursor’s shell does not load chruby. Never run bare `ruby`, `gem`, `bundle`, o
 ## Discord / adhoc club updates
 
 For dates on an existing group, run `./script/cursor-events-check` (validates
-clubs and regenerates `rendered_events.json`). Do not restart Jekyll and do
-not use the browser. See the `club-discord-update` skill.
+clubs, regenerates event JSON, and checks the ICS feed). Do not restart Jekyll
+and do not use the browser. See the `club-discord-update` and
+`google-form-update` skills.
 
 ```bash
 PS1='> ' zsh --no-rcs -c './script/cursor-events-check'

@@ -60,6 +60,7 @@ events:
       starttime: 1900
       endtime: 2200
       location: "westgate-social"
+      source: "github-update"
 ```
 
 **Recurring event** — add to `events.recurring`:

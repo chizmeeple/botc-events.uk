@@ -26,6 +26,10 @@ var sourceCalendars = [                // The ics/ical urls that you want to get
                                        // Or with colors following mapping https://developers.google.com/apps-script/reference/calendar/event-color,
                                        // for instance: ["https://p24-calendars.icloud.com/holidays/us_en.ics", "US Holidays", "11"]
   ["https://botc-events.uk/calendar/events.ics", "BotC Events UK (sync testing)"],
+  // Additional public calendar (owned by someone else). Enable only after this
+  // script's Google account has write access, and after agreeing how existing
+  // manually created events on that calendar will be handled:
+  // ["https://botc-events.uk/calendar/events.ics", "BOTC in-person Events UK"],
   //["icsUrl2", "targetCalendar2"],
   //["icsUrl3", "targetCalendar1"]
 ];

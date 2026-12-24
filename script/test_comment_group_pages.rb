@@ -597,6 +597,10 @@ check.call(build_steps == [
   "bundle exec ruby script/generate_calendar_ics.rb",
   "ruby script/validate_events.rb",
   "ruby script/validate_special_events.rb",
+  "ruby script/validate_calendar_ics.rb",
+  "ruby script/test_event_source.rb",
+  "bundle exec ruby script/test_calendar_ics.rb",
+  "ruby script/test_import_google_form_events.rb",
   "bundle exec jekyll build",
   "ruby script/validate_clubs_json.rb"
 ], "build job is unchanged (#{build_steps.inspect})")

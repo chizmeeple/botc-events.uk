@@ -84,6 +84,8 @@ events:
       starttime: 1800
       endtime: 2200
       location: venue-slug
+      # Optional on new events from 2027. Omit on existing events (implicit unknown).
+      # source: google-form | discord-channel | github-update | other
 ---
 ```
 
@@ -98,6 +100,14 @@ events:
   adding a new group.
 - Match the YAML indentation of the target file (some clubs use 2-space lists,
   others 4).
+- New events should set `source` to one of `google-form`, `discord-channel`,
+  `github-update`, or `other`. Do **not** add `source` to existing events;
+  a missing value is treated as implicit `unknown`.
+- Spreadsheet / Google Form listings: `source: google-form`.
+- Discord message listings: `source: discord-channel`.
+- GitHub issue or PR listings that are not from the form or Discord:
+  `source: github-update`.
+- Anything else: `source: other`.
 
 ### Common rrules
 
@@ -148,7 +158,8 @@ Follow `.cursor/skills/club-discord-update/SKILL.md`. In short:
 
 1. Find the group file under `source/_clubs/`.
 2. Append a new entry to `events.adhoc` with a fresh `special_event_id`.
-3. If that date is a confirmed date after 31 December 2026, set `display_2026_cleanup_message: false`. Otherwise leave the flag as it is.
+3. Set `source: discord-channel` on each new Discord listing. Do not add `source` to older events already in the file.
+4. If that date is a confirmed date after 31 December 2026, set `display_2026_cleanup_message: false`. Otherwise leave the flag as it is.
 4. Run `./script/cursor-events-check`. Do not restart `script/jekyll-serve`
    or use the browser.
 
@@ -172,6 +183,17 @@ Follow `.cursor/skills/club-discord-update/SKILL.md`. In short:
    `display_2026_cleanup_message: true`. Set the flag `false` only when a
    confirmed date falls after 31 December 2026.
 5. Run `./script/cursor-check`.
+
+### Add events from a monthly Google Form spreadsheet
+
+Follow `.cursor/skills/google-form-update/SKILL.md`. Spreadsheet listings use
+`source: google-form`. Re-run the importer when a month's sheet has late
+updates or amendments.
+
+### Add events from a GitHub issue or pull request
+
+Use `source: github-update` unless the same listing came from the Google Form
+or a Discord channel message.
 
 ### Add a special event (con, festival)
 

@@ -8,6 +8,8 @@
 
 require "json"
 
+require_relative "event_source"
+
 path = ARGV[0] || File.expand_path("../source/_data/rendered_events.json", __dir__)
 
 unless File.exist?(path)
@@ -71,6 +73,10 @@ by_slug.each do |slug, club_data|
       errors << "#{slug} event ##{i}: recurring occurrence missing \"rrule\""
     end
 
+    if evt.key?("source") && !EventSource.known?(evt["source"])
+      errors << "#{slug} event ##{i}: invalid \"source\" #{evt['source'].inspect}"
+    end
+
     loc = evt["location"]
     if loc.is_a?(Hash)
       required_location_keys.each do |key|
@@ -79,6 +85,17 @@ by_slug.each do |slug, club_data|
         end
       end
     end
+  end
+end
+
+all_upcoming = data["all_upcoming"]
+if all_upcoming.is_a?(Array)
+  all_upcoming.each_with_index do |evt, i|
+    next unless evt.is_a?(Hash)
+    next unless evt.key?("source")
+    next if EventSource.known?(evt["source"])
+
+    errors << "all_upcoming[#{i}]: invalid \"source\" #{evt['source'].inspect}"
   end
 end
 

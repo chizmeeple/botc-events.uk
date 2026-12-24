@@ -66,7 +66,8 @@ events:
 | `description` | Yes | 1-3 sentence description |
 | `locations` | Yes | Venues keyed by slug. Each needs `name`, `address`, `lat`, `lng`. Can also include extended information such as `parking` (see below). |
 | `events.recurring` | No | Array of recurring events. Each needs `eventname`, `event_id` (stable, unique within the group), `signup`, `cost`, `startdate`, `starttime`, `endtime`, `rrule`, `location` |
-| `events.adhoc` | No | Array of one-off events. Each needs `eventname`, `special_event_id` (stable, unique within the group), `signup`, `cost`, `startdate`, `starttime`, `location`. Optionally `endtime` |
+| `events.adhoc` | No | Array of one-off events. Each needs `eventname`, `special_event_id` (stable, unique within the group), `signup`, `cost`, `startdate`, `starttime`, `location`. Optionally `endtime` and `source` |
+| `source` | No | Optional on new events. One of `google-form`, `discord-channel`, `github-update`, `other`. Omit on existing events (treated as unknown). |
 | `rrule` | — | Recurrence rule, e.g. `FREQ=WEEKLY;BYDAY=TU` (every Tuesday), `FREQ=MONTHLY;BYDAY=2SA` (2nd Saturday). Times in 24hr format (e.g. 1900). |
 | `image` | No | Photo URL or filename in `source/assets/images/clubs/` |
 | `website` | No | Full URL |

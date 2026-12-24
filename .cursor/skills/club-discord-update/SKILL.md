@@ -62,6 +62,8 @@ when it gives a time or cost; mention the Eventbrite value if they differ.
   entry with a fresh `special_event_id`.
 - Copy `eventname`, `signup`, `cost`, times, and `location` from the latest
   matching adhoc (or the recurring series if that is the template).
+- Set `source: discord-channel` on every new event added from a Discord (or
+  similar) paste. Do not add `source` to events already in the file.
 - Prefer a URL, cost, or time from the paste when it states one. When the
   listing is on Eventbrite, fill anything the paste omits from the helper, as
   in Eventbrite above.

@@ -228,13 +228,18 @@ def main
         "special_event_id" => sid,
         "eventname" => eventname,
         "based_in" => based_in,
+        "description" => data["description"].to_s.strip,
         "start_time" => start_t.iso8601,
         "end_time" => end_t&.iso8601,
         "location" => location,
         "cost" => cost,
         "banner_image" => banner_image,
         "image" => image
-      }.compact
+      }
+      source = ev["source"].to_s.strip
+      occ["source"] = source unless source.empty?
+      occ = occ.compact
+      occ.delete("description") if occ["description"].to_s.strip.empty?
 
       next unless occ["cost"]
 

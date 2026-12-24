@@ -20,6 +20,7 @@ require "tzinfo"
 require "yaml"
 
 require_relative "recurrence_rules"
+require_relative "event_source"
 
 SITE_URL = "https://botc-events.uk"
 
@@ -185,6 +186,9 @@ def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, grou
       exit 1
     end
 
+    source = ev["source"].to_s.strip
+    source = nil if source.empty?
+
     occurrences.each do |start_t, end_t|
       next if start_t < now
       occ = {
@@ -197,6 +201,7 @@ def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, grou
         "rrule" => rrule,
         "recurrence_startdate" => start_date.iso8601,
       }
+      occ["source"] = source if source
       occ["exrule"] = exrule if exrule
       occ["exdate"] = exdates if exdates
       occ["frequency"] = frequency if frequency
@@ -265,6 +270,8 @@ def collect_adhoc(adhoc_list, now, slug: nil, group_id: nil)
     }
     occ["signup"] = signup if signup
     occ["cost"] = cost if cost
+    source = ev["source"].to_s.strip
+    occ["source"] = source unless source.empty?
     all << occ
   end
 
@@ -473,6 +480,9 @@ def main
     based_in = data["based_in"].to_s.strip
     based_in = nil if based_in.empty?
 
+    club_description = data["description"].to_s.strip
+    club_description = nil if club_description.empty?
+
     full_upcoming.each do |occ|
       row = {
         "slug" => slug,
@@ -480,6 +490,7 @@ def main
         "club_name" => club_name,
         "based_in" => based_in,
         "image" => club_image,
+        "description" => club_description,
         "eventname" => occ["eventname"],
         "start_time" => occ["start_time"],
         "end_time" => occ["end_time"],
@@ -490,6 +501,7 @@ def main
       }
       row["event_id"] = occ["event_id"] if occ["event_id"]
       row["special_event_id"] = occ["special_event_id"] if occ["special_event_id"]
+      row["source"] = occ["source"] if occ["source"]
       row["labels"] = occ["labels"] if occ["labels"]
       row["rrule"] = occ["rrule"] if occ["rrule"]
       row["exrule"] = occ["exrule"] if occ["exrule"]
