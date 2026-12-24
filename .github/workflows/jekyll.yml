@@ -54,7 +54,7 @@ jobs:
       - name: Generate calendar ICS feed
         run: bundle exec ruby script/generate_calendar_ics.rb
       - name: Validate calendar ICS feed
-        run: ruby script/validate_calendar_ics.rb
+        run: bundle exec ruby script/validate_calendar_ics.rb
       - name: Build with Jekyll
         # Outputs to the './_site' directory by default
         run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"

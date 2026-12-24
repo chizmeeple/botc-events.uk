@@ -45,7 +45,7 @@ jobs:
         run: ruby script/validate_special_events.rb
 
       - name: Validate calendar ICS feed
-        run: ruby script/validate_calendar_ics.rb
+        run: bundle exec ruby script/validate_calendar_ics.rb
 
       - name: Test event source and calendar description helpers
         run: ruby script/test_event_source.rb
