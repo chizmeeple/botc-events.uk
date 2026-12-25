@@ -32,6 +32,11 @@ That calendar is owned by someone else and still holds manually created events
 (Google UIDs, not `@botc-events.uk`). The sync leaves those events alone. A few
 late-December 2026 listings may appear twice until those dates have passed.
 
+The Discord reset ends recurring series on 31 December 2026, and the ICS feed
+already includes that `UNTIL`. The sync converts `UNTIL` to UTC with the
+calendar-year format `yyyy`. Apps Script's `YYYY` is the week-year, and it
+turns 31 December 2026 into 2027.
+
 ## Identifying and removing synced events
 
 Every generated event is marked so it can be found later:
