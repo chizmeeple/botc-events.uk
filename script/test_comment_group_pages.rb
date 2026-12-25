@@ -601,7 +601,7 @@ check.call(build_steps == [
   "ruby script/test_event_source.rb",
   "bundle exec ruby script/test_calendar_ics.rb",
   "bundle exec ruby script/test_import_google_form_events.rb",
-  "ruby script/test_event_notification.rb",
+  "bundle exec ruby script/test_event_notification.rb",
   "node script/test_google_calendar_sync.js",
   "bundle exec jekyll build",
   "ruby script/validate_clubs_json.rb"
