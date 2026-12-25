@@ -348,7 +348,9 @@ function createEvent(event, calendarTz){
     return;
   }
 
-  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, icalEvent.toString()).toString();
+  // Temporary: change the digest so existing synced events are rewritten
+  // while Google Calendar event source is left unset.
+  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, "no-google-source:" + icalEvent.toString()).toString();
   if(calendarEventsMD5s.indexOf(digest) >= 0){
     Logger.log("Skipping unchanged Event " + event.getFirstPropertyValue('uid').toString());
     return;
@@ -423,13 +425,14 @@ function createEvent(event, calendarTz){
       newEvent.status = status;
   }
 
-  if (event.hasProperty('url') && event.getFirstPropertyValue('url').toString().substring(0,4) == 'http'){
-    newEvent.source = callWithBackoff(function() {
-          return Calendar.newEventSource();
-        }, defaultMaxRetries);
-    newEvent.source.url = event.getFirstPropertyValue('url').toString();
-    newEvent.source.title = 'Event sign-up';
-  }
+  // Temporary: do not copy the ICS URL into Google Calendar event source.
+  // if (event.hasProperty('url') && event.getFirstPropertyValue('url').toString().substring(0,4) == 'http'){
+  //   newEvent.source = callWithBackoff(function() {
+  //         return Calendar.newEventSource();
+  //       }, defaultMaxRetries);
+  //   newEvent.source.url = event.getFirstPropertyValue('url').toString();
+  //   newEvent.source.title = 'Event sign-up';
+  // }
 
   if (event.hasProperty('sequence')){
     //newEvent.sequence = icalEvent.sequence; Currently disabled as it is causing issues with recurrence exceptions
