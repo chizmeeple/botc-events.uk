@@ -59,13 +59,13 @@ const helpers = fs.readFileSync(helpersPath, "utf8");
 
 check(code.includes(TESTING_ID), "testing calendar mapping uses the calendar ID");
 check(code.includes('"BotC Events UK (sync testing)"'), "testing calendar mapping keeps the nickname");
-check(code.includes(PUBLIC_ID), "public calendar ID stays documented in the commented mapping");
+check(code.includes(PUBLIC_ID), "public calendar mapping uses the calendar ID");
 check(code.includes('"BOTC in-person Events UK"'), "public calendar mapping keeps the nickname");
 check(
-  /\/\/ \["https:\/\/botc-events\.uk\/calendar\/events\.ics", "09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group\.calendar\.google\.com", "BOTC in-person Events UK"\]/.test(
+  /^\s*\["https:\/\/botc-events\.uk\/calendar\/events\.ics", "09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group\.calendar\.google\.com", "BOTC in-person Events UK"\],?\s*$/m.test(
     code
   ),
-  "public calendar mapping stays commented out"
+  "public calendar mapping is enabled"
 );
 check(!helpers.includes("CalendarList.list"), "calendar lookup no longer searches by name");
 check(!helpers.includes("Calendars.insert"), "missing calendars are not created");
@@ -78,11 +78,16 @@ const loaded = loadSyncScript(function (calendarId) {
 });
 
 check(Array.isArray(loaded.sourceCalendars), "sourceCalendars is defined");
-check(loaded.sourceCalendars.length === 1, "only the testing calendar is enabled");
-check(loaded.sourceCalendars[0][1] === TESTING_ID, "enabled mapping targets the testing calendar ID");
+check(loaded.sourceCalendars.length === 2, "testing and public calendars are both enabled");
+check(loaded.sourceCalendars[0][1] === TESTING_ID, "first mapping targets the testing calendar ID");
 check(
   loaded.sourceCalendars[0][2] === "BotC Events UK (sync testing)",
-  "enabled mapping keeps the testing calendar nickname"
+  "first mapping keeps the testing calendar nickname"
+);
+check(loaded.sourceCalendars[1][1] === PUBLIC_ID, "second mapping targets the public calendar ID");
+check(
+  loaded.sourceCalendars[1][2] === "BOTC in-person Events UK",
+  "second mapping keeps the public calendar nickname"
 );
 
 const condensed = loaded.condenseSourceCalendars([

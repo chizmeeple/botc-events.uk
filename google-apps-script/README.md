@@ -3,16 +3,18 @@
 `Code.js` is GAS-ICS-Sync. It copies [events.ics](https://botc-events.uk/calendar/events.ics)
 onto a Google Calendar.
 
-## Current target
+## Current targets
 
-The live mapping writes to **BotC Events UK (sync testing)**:
+The live mappings write to both calendars:
 
-- Calendar ID: `c_5cb05bbb3866e1eb4c212e1e62443d37ca89d0645720f4e05b2668f7d9105e05@group.calendar.google.com`
-- Nickname in settings: `BotC Events UK (sync testing)`
+- **BotC Events UK (sync testing)**  
+  Calendar ID: `c_5cb05bbb3866e1eb4c212e1e62443d37ca89d0645720f4e05b2668f7d9105e05@group.calendar.google.com`
+- **BOTC in-person Events UK**  
+  Calendar ID: `09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group.calendar.google.com`
 
-Keep that mapping unless the testing calendar is being retired. The sync looks
+Keep the testing mapping unless that calendar is being retired. The sync looks
 calendars up by ID. The nickname is only there so the settings and logs stay
-readable. If the ID is missing or the script account cannot write to it, that
+readable. If an ID is missing or the script account cannot write to it, that
 mapping is skipped and no new calendar is created.
 
 The sync leaves Google Calendar event `source` unset. The ICS `URL` stays in
@@ -21,20 +23,14 @@ unset keeps the calendar name visible on the event.
 
 ## Public calendar
 
-The planned public sync target is **BOTC in-person Events UK**:
+**BOTC in-person Events UK** is the public listing calendar:
 
 - Calendar ID: `09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group.calendar.google.com`
 - Public page: https://calendar.google.com/calendar/embed?src=09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455%40group.calendar.google.com
 
-That calendar is owned by someone else and currently holds manually created
-events (Google UIDs, not `@botc-events.uk`). Dual-sync is supported by adding a
-second `sourceCalendars` row with that calendar ID, but only after:
-
-1. The sync account has write access to that calendar.
-2. There is a plan for the existing manual events, otherwise listings will duplicate.
-
-If dual-sync is too risky, point the single mapping at the public calendar and
-retire the testing calendar.
+That calendar is owned by someone else and still holds manually created events
+(Google UIDs, not `@botc-events.uk`). The sync leaves those events alone. A few
+late-December 2026 listings may appear twice until those dates have passed.
 
 ## Identifying and removing synced events
 
