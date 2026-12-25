@@ -21,17 +21,16 @@
 *=========================================
 */
 
-var sourceCalendars = [                // The ics/ical urls that you want to get events from along with their target calendars (list a new row for each mapping of ICS url to Google Calendar)
-                                       // For instance: ["https://p24-calendars.icloud.com/holidays/us_en.ics", "US Holidays"]
-                                       // Or with colors following mapping https://developers.google.com/apps-script/reference/calendar/event-color,
-                                       // for instance: ["https://p24-calendars.icloud.com/holidays/us_en.ics", "US Holidays", "11"]
-  ["https://botc-events.uk/calendar/events.ics", "BotC Events UK (sync testing)"],
+var sourceCalendars = [                // The ics/ical urls that you want to get events from along with their target calendars
+                                       // Format: ["icsUrl", "calendarId", "nickname"]
+                                       // The nickname is only for humans reading these settings and the logs.
+                                       // Optional colour, following https://developers.google.com/apps-script/reference/calendar/event-color:
+                                       // ["icsUrl", "calendarId", "nickname", "11"]
+  ["https://botc-events.uk/calendar/events.ics", "c_5cb05bbb3866e1eb4c212e1e62443d37ca89d0645720f4e05b2668f7d9105e05@group.calendar.google.com", "BotC Events UK (sync testing)"],
   // Additional public calendar (owned by someone else). Enable only after this
   // script's Google account has write access, and after agreeing how existing
   // manually created events on that calendar will be handled:
-  // ["https://botc-events.uk/calendar/events.ics", "BOTC in-person Events UK"],
-  //["icsUrl2", "targetCalendar2"],
-  //["icsUrl3", "targetCalendar1"]
+  // ["https://botc-events.uk/calendar/events.ics", "09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group.calendar.google.com", "BOTC in-person Events UK"],
 ];
 
 var howFrequent = 15;                     // What interval (minutes) to run this script on to check for new events.  Any integer can be used, but will be rounded up to 5, 10, 15, 30 or to the nearest hour after that.. 60, 120, etc. 1440 (24 hours) is the maximum value.  Anything above that will be replaced with 1440.
@@ -162,8 +161,8 @@ function startSync(){
   //Disable email notification if no mail adress is provided
   emailSummary = emailSummary && email != "";
 
-  sourceCalendars = condenseCalendarMap(sourceCalendars);
-  for (var calendar of sourceCalendars){
+  var calendarMappings = condenseSourceCalendars(sourceCalendars);
+  for (var calendar of calendarMappings){
     //------------------------ Reset globals ------------------------
     calendarEvents = [];
     calendarEventsIds = [];
@@ -171,18 +170,23 @@ function startSync(){
     calendarEventsMD5s = [];
     recurringEvents = [];
 
-    targetCalendarName = calendar[0];
+    targetCalendarId = calendar[0];
     var sourceCalendarURLs = calendar[1];
+    targetCalendarName = calendar[2];
     var vevents;
 
     //------------------------ Fetch URL items ------------------------
     var responses = fetchSourceCalendars(sourceCalendarURLs);
-    Logger.log("Syncing " + responses.length + " calendars to " + targetCalendarName);
+    Logger.log("Syncing " + responses.length + " calendars to " + targetCalendarName + " (" + targetCalendarId + ")");
 
     //------------------------ Get target calendar information------------------------
-    var targetCalendar = setupTargetCalendar(targetCalendarName);
+    var targetCalendar = setupTargetCalendar(targetCalendarId, targetCalendarName);
+    if (targetCalendar == null){
+      Logger.log("[ERROR] Skipping calendar " + targetCalendarName + " (" + targetCalendarId + ")");
+      continue;
+    }
     targetCalendarId = targetCalendar.id;
-    Logger.log("Working on calendar: " + targetCalendarId);
+    Logger.log("Working on calendar: " + targetCalendarName + " (" + targetCalendarId + ")");
 
     //------------------------ Parse existing events --------------------------
     if(addEventsToCalendar || modifyExistingEvents || removeEventsFromCalendar){

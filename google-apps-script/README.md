@@ -5,8 +5,15 @@ onto a Google Calendar.
 
 ## Current target
 
-The live mapping writes to **BotC Events UK (sync testing)**. Keep that mapping
-unless the testing calendar is being retired.
+The live mapping writes to **BotC Events UK (sync testing)**:
+
+- Calendar ID: `c_5cb05bbb3866e1eb4c212e1e62443d37ca89d0645720f4e05b2668f7d9105e05@group.calendar.google.com`
+- Nickname in settings: `BotC Events UK (sync testing)`
+
+Keep that mapping unless the testing calendar is being retired. The sync looks
+calendars up by ID. The nickname is only there so the settings and logs stay
+readable. If the ID is missing or the script account cannot write to it, that
+mapping is skipped and no new calendar is created.
 
 The sync leaves Google Calendar event `source` unset. The ICS `URL` stays in
 the feed and in the event description as the signup link. Leaving `source`
@@ -21,7 +28,7 @@ The planned public sync target is **BOTC in-person Events UK**:
 
 That calendar is owned by someone else and currently holds manually created
 events (Google UIDs, not `@botc-events.uk`). Dual-sync is supported by adding a
-second `sourceCalendars` row, but only after:
+second `sourceCalendars` row with that calendar ID, but only after:
 
 1. The sync account has write access to that calendar.
 2. There is a plan for the existing manual events, otherwise listings will duplicate.

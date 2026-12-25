@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const root = path.resolve(__dirname, "..");
+const helpersPath = path.join(root, "google-apps-script", "Helpers.js");
+const codePath = path.join(root, "google-apps-script", "Code.js");
+
+const TESTING_ID =
+  "c_5cb05bbb3866e1eb4c212e1e62443d37ca89d0645720f4e05b2668f7d9105e05@group.calendar.google.com";
+const PUBLIC_ID =
+  "09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group.calendar.google.com";
+
+let failures = 0;
+
+function check(condition, message) {
+  if (!condition) {
+    console.error("FAIL: " + message);
+    failures += 1;
+  }
+}
+
+function loadSyncScript(calendarListGet) {
+  const logs = [];
+  const context = {
+    Logger: {
+      log(message) {
+        logs.push(String(message));
+      },
+    },
+    Calendar: {
+      CalendarList: {
+        get: calendarListGet,
+      },
+      Calendars: {
+        insert() {
+          throw new Error("sync must not create calendars");
+        },
+      },
+      newCalendar() {
+        throw new Error("sync must not create calendars");
+      },
+    },
+    defaultMaxRetries: 0,
+    console,
+  };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(helpersPath, "utf8"), context);
+  vm.runInContext(fs.readFileSync(codePath, "utf8"), context);
+  context.logs = logs;
+  return context;
+}
+
+const code = fs.readFileSync(codePath, "utf8");
+const helpers = fs.readFileSync(helpersPath, "utf8");
+
+check(code.includes(TESTING_ID), "testing calendar mapping uses the calendar ID");
+check(code.includes('"BotC Events UK (sync testing)"'), "testing calendar mapping keeps the nickname");
+check(code.includes(PUBLIC_ID), "public calendar ID stays documented in the commented mapping");
+check(code.includes('"BOTC in-person Events UK"'), "public calendar mapping keeps the nickname");
+check(
+  /\/\/ \["https:\/\/botc-events\.uk\/calendar\/events\.ics", "09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group\.calendar\.google\.com", "BOTC in-person Events UK"\]/.test(
+    code
+  ),
+  "public calendar mapping stays commented out"
+);
+check(!helpers.includes("CalendarList.list"), "calendar lookup no longer searches by name");
+check(!helpers.includes("Calendars.insert"), "missing calendars are not created");
+
+const loaded = loadSyncScript(function (calendarId) {
+  return {
+    id: calendarId,
+    accessRole: "writer",
+  };
+});
+
+check(Array.isArray(loaded.sourceCalendars), "sourceCalendars is defined");
+check(loaded.sourceCalendars.length === 1, "only the testing calendar is enabled");
+check(loaded.sourceCalendars[0][1] === TESTING_ID, "enabled mapping targets the testing calendar ID");
+check(
+  loaded.sourceCalendars[0][2] === "BotC Events UK (sync testing)",
+  "enabled mapping keeps the testing calendar nickname"
+);
+
+const condensed = loaded.condenseSourceCalendars([
+  ["https://example.test/a.ics", TESTING_ID, "Testing"],
+  ["https://example.test/b.ics", TESTING_ID, "Testing"],
+  ["https://example.test/c.ics", PUBLIC_ID, "Public"],
+]);
+check(condensed.length === 2, "sources that share a calendar ID are condensed together");
+check(condensed[0][0] === TESTING_ID, "condensed mapping keeps the calendar ID");
+check(condensed[0][1].length === 2, "condensed mapping keeps both ICS sources");
+check(condensed[0][2] === "Testing", "condensed mapping keeps the nickname");
+check(condensed[1][0] === PUBLIC_ID, "a second calendar ID stays a separate mapping");
+
+const writable = loaded.setupTargetCalendar(TESTING_ID, "BotC Events UK (sync testing)");
+check(writable && writable.id === TESTING_ID, "writable calendar IDs are accepted");
+
+const reader = loadSyncScript(function (calendarId) {
+  return {
+    id: calendarId,
+    accessRole: "reader",
+  };
+});
+check(
+  reader.setupTargetCalendar(TESTING_ID, "BotC Events UK (sync testing)") == null,
+  "read-only calendars are skipped"
+);
+check(
+  reader.logs.some((line) => line.includes("No write access")),
+  "read-only calendars log a write-access error"
+);
+
+const missing = loadSyncScript(function () {
+  throw new Error("Not Found");
+});
+check(
+  missing.setupTargetCalendar(PUBLIC_ID, "BOTC in-person Events UK") == null,
+  "unknown calendar IDs are skipped"
+);
+check(
+  missing.logs.some((line) => line.includes("Cannot access calendar")),
+  "unknown calendar IDs log an access error"
+);
+
+if (failures > 0) {
+  console.error(failures + " check(s) failed");
+  process.exit(1);
+}
+
+console.log("google calendar sync checks passed");
