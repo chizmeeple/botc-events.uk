@@ -34,8 +34,10 @@ row = {
 event = build_club_oneoff_event(row, feed_updated)
 description = event.description.to_s
 check(description.include?("Regular sessions in Chester"), "ICS description uses the group description")
-check(description.include?("https://example.test/book"), "ICS description includes the signup link")
-check(description.include?("https://botc-events.uk/clubs/chester-botches/"), "ICS description includes the group page")
+check(description.include?("Event sign-up: https://example.test/book"), "ICS description prefixes the signup link")
+check(description.include?("More information: https://botc-events.uk/clubs/chester-botches/"), "ICS description prefixes the group page")
+check(description.include?("Regular sessions in Chester\n\nEvent sign-up:"), "ICS description leaves a blank line after the group description")
+check(description.include?("\n\n#{CalendarDescription::DISCLAIMER}"), "ICS description leaves a blank line before the disclaimer")
 check(description.include?("BOTC UK Events Discord Google Form"), "ICS description names the Google Form source")
 check(description.include?(DISCORD_LINK), "ICS description includes the Discord link")
 check(description.include?(CalendarDescription::DISCLAIMER), "ICS description includes the disclaimer")

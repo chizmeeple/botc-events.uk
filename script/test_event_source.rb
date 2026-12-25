@@ -55,12 +55,26 @@ text = CalendarDescription.build(
   page_url: "https://botc-events.uk/clubs/chester-botches/",
   discord_link: discord
 )
-lines = text.split("\n")
+lines = text.split("\n", -1)
 check(lines[0] == "Regular sessions in Chester", "description starts with the group description")
-check(lines[1] == "https://example.test/book", "description includes the signup link")
-check(lines[2] == "https://botc-events.uk/clubs/chester-botches/", "description includes the group page")
-check(lines[3].include?("BOTC UK Events Discord server"), "description includes the Discord source line")
-check(lines[4] == CalendarDescription::DISCLAIMER, "description ends with the disclaimer")
+check(lines[1] == "", "a blank line follows the group description")
+check(lines[2] == "Event sign-up: https://example.test/book", "description prefixes the signup link")
+check(lines[3] == "More information: https://botc-events.uk/clubs/chester-botches/", "description prefixes the group page")
+check(lines[4] == "", "a blank line follows the calendar links")
+check(lines[5].include?("BOTC UK Events Discord server"), "description includes the Discord source line")
+check(lines[6] == "", "a blank line precedes the disclaimer")
+check(lines[7] == CalendarDescription::DISCLAIMER, "description ends with the disclaimer")
+
+no_signup = row.merge("signup" => "")
+no_signup_text = CalendarDescription.build(
+  no_signup,
+  page_url: "https://botc-events.uk/clubs/chester-botches/",
+  discord_link: discord
+)
+no_signup_lines = no_signup_text.split("\n", -1)
+check(!no_signup_text.include?("Event sign-up:"), "missing signup omits the sign-up prefix")
+check(no_signup_lines[2] == "More information: https://botc-events.uk/clubs/chester-botches/", "page-only descriptions still prefix the group page")
+check(no_signup_lines[-1] == CalendarDescription::DISCLAIMER, "page-only descriptions still end with the disclaimer")
 
 if $failures.positive?
   warn "#{$failures} failure(s)"

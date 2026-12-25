@@ -428,7 +428,7 @@ function createEvent(event, calendarTz){
           return Calendar.newEventSource();
         }, defaultMaxRetries);
     newEvent.source.url = event.getFirstPropertyValue('url').toString();
-    newEvent.source.title = 'link';
+    newEvent.source.title = 'Event sign-up';
   }
 
   if (event.hasProperty('sequence')){
