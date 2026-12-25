@@ -110,6 +110,36 @@ function condenseCalendarMap(calendarMap){
 }
 
 /**
+ * Combines ICS sources that write to the same Google Calendar ID.
+ * Each mapping is ["icsUrl", "calendarId", "nickname"] with an optional colour.
+ *
+ * @param {Array} calendarMap - User-defined calendar map
+ * @return {Array} Condensed map of [calendarId, [[icsUrl, color], ...], nickname]
+ */
+function condenseSourceCalendars(calendarMap){
+  var result = [];
+  for (var mapping of calendarMap){
+    var calendarId = mapping[1];
+    var nickname = mapping[2] || calendarId;
+    var colorId = mapping[3];
+    var index = -1;
+    for (var i = 0; i < result.length; i++){
+      if (result[i][0] == calendarId){
+        index = i;
+        break;
+      }
+    }
+
+    if (index > -1)
+      result[index][1].push([mapping[0], colorId]);
+    else
+      result.push([calendarId, [[mapping[0], colorId]], nickname]);
+  }
+
+  return result;
+}
+
+/**
  * Removes all triggers for the script's 'startSync' and 'install' function.
  */
 function deleteAllTriggers(){
@@ -169,25 +199,34 @@ function fetchSourceCalendars(sourceCalendarURLs){
 }
 
 /**
- * Gets the user's Google Calendar with the specified name.
- * A new Calendar will be created if the user does not have a Calendar with the specified name.
+ * Gets the Google Calendar with the specified ID.
+ * Does not create a calendar if the ID is missing or not writable.
  *
- * @param {string} targetCalendarName - The name of the calendar to return
- * @return {Calendar} The calendar retrieved or created
+ * @param {string} targetCalendarId - The Google Calendar ID to return
+ * @param {string} targetCalendarName - Nickname used in logs
+ * @return {?Calendar} The calendar retrieved, or null if it cannot be written
  */
-function setupTargetCalendar(targetCalendarName){
-  var targetCalendar = Calendar.CalendarList.list({showHidden: true, maxResults: 250}).items.filter(function(cal) {
-    return ((cal.summaryOverride || cal.summary) == targetCalendarName) &&
-                (cal.accessRole == "owner" || cal.accessRole == "writer");
-  })[0];
+function setupTargetCalendar(targetCalendarId, targetCalendarName){
+  var calendarLabel = (targetCalendarName || targetCalendarId) + " (" + targetCalendarId + ")";
+  var targetCalendar;
+  try {
+    targetCalendar =
+      callWithBackoff(function(){
+        return Calendar.CalendarList.get(targetCalendarId);
+      }, defaultMaxRetries);
+  } catch (err) {
+    Logger.log("[ERROR] Cannot access calendar " + calendarLabel + ": " + (err.message || err));
+    return null;
+  }
 
-  if(targetCalendar == null){
-    Logger.log("Creating Calendar: " + targetCalendarName);
-    targetCalendar = Calendar.newCalendar();
-    targetCalendar.summary = targetCalendarName;
-    targetCalendar.description = "Created by GAS";
-    targetCalendar.timeZone = Calendar.Settings.get("timezone").value;
-    targetCalendar = Calendar.Calendars.insert(targetCalendar);
+  if (targetCalendar == null){
+    Logger.log("[ERROR] Cannot access calendar " + calendarLabel);
+    return null;
+  }
+
+  if (targetCalendar.accessRole != "owner" && targetCalendar.accessRole != "writer"){
+    Logger.log("[ERROR] No write access to calendar " + calendarLabel + " (accessRole=" + targetCalendar.accessRole + ")");
+    return null;
   }
 
   return targetCalendar;
