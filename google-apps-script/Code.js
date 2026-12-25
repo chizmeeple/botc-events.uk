@@ -27,10 +27,7 @@ var sourceCalendars = [                // The ics/ical urls that you want to get
                                        // Optional colour, following https://developers.google.com/apps-script/reference/calendar/event-color:
                                        // ["icsUrl", "calendarId", "nickname", "11"]
   ["https://botc-events.uk/calendar/events.ics", "c_5cb05bbb3866e1eb4c212e1e62443d37ca89d0645720f4e05b2668f7d9105e05@group.calendar.google.com", "BotC Events UK (sync testing)"],
-  // Additional public calendar (owned by someone else). Enable only after this
-  // script's Google account has write access, and after agreeing how existing
-  // manually created events on that calendar will be handled:
-  // ["https://botc-events.uk/calendar/events.ics", "09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group.calendar.google.com", "BOTC in-person Events UK"],
+  ["https://botc-events.uk/calendar/events.ics", "09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group.calendar.google.com", "BOTC in-person Events UK"],
 ];
 
 var howFrequent = 15;                     // What interval (minutes) to run this script on to check for new events.  Any integer can be used, but will be rounded up to 5, 10, 15, 30 or to the nearest hour after that.. 60, 120, etc. 1440 (24 hours) is the maximum value.  Anything above that will be replaced with 1440.
