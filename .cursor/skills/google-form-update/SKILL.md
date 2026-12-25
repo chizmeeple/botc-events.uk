@@ -52,6 +52,8 @@ The importer:
 - writes `source: google-form`
 - updates a same-day `google-form` event on re-process
 - leaves Discord, GitHub, and unmarked events unchanged and reports the conflict
+- sets the group's `last_event_notification` to the import date and extends
+  matching recurring series to eight weeks after that date
 
 If a row cannot be matched, ask what to do with that row before changing the
 directory. Offer:

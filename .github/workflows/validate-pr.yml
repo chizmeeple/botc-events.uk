@@ -56,6 +56,9 @@ jobs:
       - name: Test Google Form importer
         run: bundle exec ruby script/test_import_google_form_events.rb
 
+      - name: Test event notification window
+        run: bundle exec ruby script/test_event_notification.rb
+
       - name: Test Google Calendar sync mapping
         run: node script/test_google_calendar_sync.js
 

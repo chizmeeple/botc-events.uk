@@ -149,6 +149,13 @@ To skip dates, use `exdate` (`YYYY-MM-DD` list). See `_club-template.md` for
   an adhoc `startdate` after 31 December 2026, or a recurring series explicitly
   confirmed past that day. The group-page banner is shown only when the field
   exists and is `true`.
+- Recurring series use the group's `last_event_notification` date. After a
+  Discord, Google Form, or other listing update, set that date to the day of
+  the update and run `ruby script/refresh_event_notification.rb` on the club
+  file. The script sets each rolling `UNTIL` to eight weeks after the
+  notification date and leaves an earlier explicit series end unchanged. Do
+  not change a series `startdate` for this refresh. A Google Form date that
+  a recurring series already covers still counts as an update.
 
 ## Workflows
 
