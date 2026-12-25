@@ -18,6 +18,7 @@ require "uri"
 require "yaml"
 
 require_relative "event_source"
+require_relative "event_notification"
 require_relative "recurrence_rules"
 
 ROOT = File.expand_path("..", __dir__)
@@ -682,6 +683,7 @@ def process_row(clubs, mapped, raw, report, dry_run, seen)
 
   if recurring_covers?(club, startdate)
     report[:covered] << "#{club[:slug]} #{startdate}: already listed by a recurring series"
+    report[:touched][club[:path]] = club
     return
   end
 
@@ -711,6 +713,7 @@ def process_row(clubs, mapped, raw, report, dry_run, seen)
     existing_source = existing["source"].to_s.strip
     if existing_source != SOURCE_VALUE
       report[:conflicts] << "#{club[:slug]} #{startdate}: existing event source is #{existing_source.empty? ? 'unknown' : existing_source}; left unchanged"
+      report[:touched][club[:path]] = club
       return
     end
 
@@ -734,6 +737,7 @@ def process_row(clubs, mapped, raw, report, dry_run, seen)
 
     if updated == block[:text]
       report[:unchanged] << "#{club[:slug]} #{startdate}"
+      report[:touched][club[:path]] = club
       return
     end
 
@@ -743,6 +747,7 @@ def process_row(clubs, mapped, raw, report, dry_run, seen)
     File.write(club[:path], new_content) unless dry_run
     club[:data] = extract_frontmatter(new_content)[1]
     report[:updated] << "#{club[:slug]} #{startdate}"
+    report[:touched][club[:path]] = club
     return
   end
 
@@ -752,6 +757,28 @@ def process_row(clubs, mapped, raw, report, dry_run, seen)
   File.write(club[:path], new_content) unless dry_run
   club[:data] = extract_frontmatter(new_content)[1]
   report[:added] << "#{club[:slug]} #{startdate}"
+  report[:touched][club[:path]] = club
+end
+
+def notification_date
+  raw = ENV["BOTC_NOTIFICATION_DATE"].to_s.strip
+  parsed = EventNotification.parse_date(raw)
+  return parsed if parsed
+
+  RecurrenceRules::TZ.now.to_date
+end
+
+def refresh_touched_clubs(report, dry_run)
+  date = notification_date
+  report[:touched].each_value do |club|
+    content = File.read(club[:path])
+    updated = EventNotification.apply_to_club_content(content, date)
+    next if updated == content
+
+    File.write(club[:path], updated) unless dry_run
+    club[:data] = extract_frontmatter(updated)[1]
+    report[:extended] << "#{club[:slug]}: last_event_notification #{date.iso8601}"
+  end
 end
 
 def parse_args(argv)
@@ -806,7 +833,7 @@ def main(argv)
   end
 
   clubs = load_clubs
-  report = { added: [], updated: [], unchanged: [], covered: [], conflicts: [], unmatched: [], skipped: [] }
+  report = { added: [], updated: [], unchanged: [], covered: [], conflicts: [], unmatched: [], skipped: [], extended: [], touched: {} }
   seen = {}
 
   table.each do |raw|
@@ -815,8 +842,10 @@ def main(argv)
     process_row(clubs, mapped, raw, report, options[:dry_run], seen)
   end
 
+  refresh_touched_clubs(report, options[:dry_run])
+
   puts(options[:dry_run] ? "Dry run — no files written." : "Import complete.")
-  %i[added updated unchanged covered conflicts unmatched skipped].each do |key|
+  %i[added updated unchanged covered extended conflicts unmatched skipped].each do |key|
     puts "#{key}: #{report[key].size}"
     report[key].each { |line| puts "  - #{line}" }
   end

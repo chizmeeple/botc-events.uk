@@ -3,6 +3,8 @@ name: "{{GROUP_NAME}}"
 based_in: "{{GROUP_BASED_IN}}"
 # Optional: group_id — omit when the stable id matches this file's slug (without .md).
 # Set explicitly when renaming the file but keeping the same calendar/API identity.
+# last_event_notification: 2026-12-25  # date we last heard about this group's events.
+# Recurring series stop eight weeks after this date unless they already have an earlier UNTIL.
 image: ""
 website: ""
 meetup: ""

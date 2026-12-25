@@ -3,6 +3,7 @@ display_2026_cleanup_message: false
 name: Farnborough Board Games
 based_in: Farnborough (Hampshire)
 group_id: farnborough-board-games
+last_event_notification: 2026-12-25
 image: farnborough-board-games.png
 website: ''
 meetup: https://www.meetup.com/farnborough-board-games-club/
@@ -49,7 +50,7 @@ events:
     startdate: 2027-01-12
     starttime: 1850
     endtime: 2200
-    rrule: FREQ=MONTHLY;BYDAY=2TU
+    rrule: FREQ=MONTHLY;BYDAY=2TU;UNTIL=20270219T220000
     location: new-inn
     event_id: blood-on-the-clocktower-beginner-friendly-2027
   - eventname: Blood on the Clocktower (Intermediate+)
@@ -58,7 +59,7 @@ events:
     startdate: 2027-01-26
     starttime: 1850
     endtime: 2200
-    rrule: FREQ=MONTHLY;BYDAY=4TU
+    rrule: FREQ=MONTHLY;BYDAY=4TU;UNTIL=20270219T220000
     location: new-inn
     event_id: blood-on-the-clocktower-intermediate-2027
 ---

@@ -73,6 +73,15 @@ when it gives a time or cost; mention the Eventbrite value if they differ.
 - Keep adhoc chronological. Match the file's YAML indentation.
 - If a recurring series would also emit those dates, add matching `exdate`
   values. Do not delete past events.
+- After the date edits, refresh the group listing window:
+
+```bash
+PS1='> ' zsh --no-rcs -c 'ruby script/refresh_event_notification.rb source/_clubs/{file}.md'
+```
+
+  This sets `last_event_notification` to today and moves each recurring
+  `UNTIL` to eight weeks after that date. Leave an earlier explicit series
+  end date unchanged. Do not change the series `startdate`.
 
 ## Validate
 

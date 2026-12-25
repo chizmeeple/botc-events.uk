@@ -21,6 +21,7 @@ require "yaml"
 
 require_relative "recurrence_rules"
 require_relative "event_source"
+require_relative "event_notification"
 
 SITE_URL = "https://botc-events.uk"
 
@@ -134,7 +135,7 @@ def parse_hhmm(val)
   RecurrenceRules.parse_hhmm(val)
 end
 
-def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, group_id: nil, cleanup_key: false, cleanup_message: false)
+def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, group_id: nil, cleanup_key: false, cleanup_message: false, notification_date: nil)
   all = []
 
   recurring_list.each do |ev|
@@ -142,8 +143,11 @@ def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, grou
     rrule = ev["rrule"]
     next unless eventname.is_a?(String) && rrule.is_a?(String) && !rrule.strip.empty?
 
+    rrule = EventNotification.cap_rrule(rrule, ev["endtime"], notification_date)
     hide_cleanup_until = cleanup_key && cleanup_until_2026?(rrule)
-    frequency = rrule_to_frequency(rrule_for_frequency(rrule, hide_cleanup_until: hide_cleanup_until))
+    frequency_rule = rrule_for_frequency(rrule, hide_cleanup_until: hide_cleanup_until)
+    frequency_rule = EventNotification.strip_until(frequency_rule) if EventNotification.rolling_until?(rrule, notification_date)
+    frequency = rrule_to_frequency(frequency_rule)
     if frequency.nil?
       context = slug ? " (#{slug}, event: #{eventname})" : " (event: #{eventname})"
       warn "Could not generate user-friendly frequency for RRULE#{context}: #{rrule}"
@@ -400,7 +404,8 @@ def main
     cleanup_message = data["display_2026_cleanup_message"] == true
     upcoming_recurring = collect_upcoming(
       normalised_recurring, now, range_end,
-      slug: slug, group_id: group_id, cleanup_key: cleanup_key, cleanup_message: cleanup_message
+      slug: slug, group_id: group_id, cleanup_key: cleanup_key, cleanup_message: cleanup_message,
+      notification_date: data[EventNotification::FIELD]
     )
     upcoming_adhoc = collect_adhoc(normalised_adhoc, now, slug: slug, group_id: group_id)
     full_upcoming = (upcoming_recurring + upcoming_adhoc).sort_by { |o| o["start_time"] }

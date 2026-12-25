@@ -270,6 +270,57 @@ Dir.mktmpdir do |dir|
   check(added && added["location"].is_a?(Hash) && added["location"]["name"] == "Pentahotel Reading", "copies the existing inline venue")
 end
 
+Dir.mktmpdir do |dir|
+  clubs_dir = File.join(dir, "clubs")
+  FileUtils.mkdir_p(clubs_dir)
+  club_path = File.join(clubs_dir, "evesham-barons-tgs.md")
+  File.write(club_path, <<~MD)
+    ---
+    name: Evesham Barons TGS
+    based_in: Evesham
+    group_id: evesham-barons-tgs
+    last_event_notification: 2026-11-20
+    description: Sunday games in Evesham.
+    locations:
+      wallace-house:
+        name: Wallace House Community Centre
+        address: Oat Street, Evesham. WR11 4PJ
+        lat: 52.09
+        lng: -1.94
+    events:
+      recurring:
+        - eventname: Blood on the Clocktower
+          event_id: sunday-evesham-games-2027
+          signup: https://example.test/book
+          cost: £5
+          startdate: 2027-01-10
+          starttime: 1030
+          endtime: 1530
+          rrule: FREQ=WEEKLY;INTERVAL=2;BYDAY=SU;UNTIL=20270115T153000
+          location: wallace-house
+    ---
+  MD
+
+  csv_path = File.join(dir, "evesham.csv")
+  File.write(csv_path, <<~CSV)
+    Group name,Town,Event date,Start time,End time,Venue,Cost,Sign-up link
+    Evesham Barons TGS,Evesham,2027-01-10,10:30,15:30,Wallace House Community Centre,£5,https://example.test/book
+  CSV
+
+  env = { "BOTC_CLUBS_DIR" => clubs_dir, "BOTC_NOTIFICATION_DATE" => "2026-12-25" }
+  import = File.expand_path("import_google_form_events.rb", __dir__)
+  out, err, status = Open3.capture3(env, "bundle", "exec", "ruby", import, "--csv", csv_path)
+  check(status.success?, "covered recurring import exits 0 (#{err})")
+  check(out.include?("already listed by a recurring series"), "reports the form date as covered by the series (#{out})")
+
+  data = YAML.safe_load(File.read(club_path).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
+  check(data["last_event_notification"].to_s == "2026-12-25", "matching form date updates the group notification date")
+  series = data.dig("events", "recurring", 0)
+  check(series && series["rrule"].to_s.include?("UNTIL=20270219T153000"), "matching form date extends the recurring series by eight weeks")
+  check(series && series["startdate"].to_s == "2027-01-10", "matching form date leaves the series start date unchanged")
+  check(data.dig("events", "adhoc").nil?, "matching form date does not add a duplicate adhoc event")
+end
+
 if $failures.positive?
   warn "#{$failures} failure(s)"
   exit 1

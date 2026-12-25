@@ -3,6 +3,7 @@ display_2026_cleanup_message: false
 name: Evesham Barons TGS
 based_in: Evesham
 group_id: evesham-barons-tgs
+last_event_notification: 2026-12-25
 image: "evesham-barons-tgs.jpg"
 website: https://eveshamclocktower.mezepheles.com/
 meetup: ""
@@ -78,6 +79,6 @@ events:
       startdate: 2027-01-10
       starttime: 1030
       endtime: 1530
-      rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=SU"
+      rrule: "FREQ=WEEKLY;INTERVAL=2;BYDAY=SU;UNTIL=20270219T153000"
       location: "wallace-house"
 ---
