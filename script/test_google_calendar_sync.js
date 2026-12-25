@@ -23,9 +23,46 @@ function check(condition, message) {
   }
 }
 
+// Apps Script Utilities.formatDate uses Java SimpleDateFormat. YYYY is the
+// week-year (US weeks start on Sunday), so 31 December 2026 is week-year 2027.
+function appsScriptWeekYear(date) {
+  const dayStart = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  const weekStart = dayStart - date.getUTCDay() * 86400000;
+  const weekEnd = weekStart + 6 * 86400000;
+  const jan1Next = Date.UTC(date.getUTCFullYear() + 1, 0, 1);
+  if (weekStart <= jan1Next && jan1Next <= weekEnd) return date.getUTCFullYear() + 1;
+  return date.getUTCFullYear();
+}
+
+function formatLikeAppsScript(date, _timeZone, format) {
+  const value = new Date(date);
+  const pad = (n) => String(n).padStart(2, "0");
+  let out = format
+    .replace(/YYYY/g, String(appsScriptWeekYear(value)))
+    .replace(/yyyy/g, String(value.getUTCFullYear()))
+    .replace(/MM/g, pad(value.getUTCMonth() + 1))
+    .replace(/dd/g, pad(value.getUTCDate()))
+    .replace(/HH/g, pad(value.getUTCHours()))
+    .replace(/mm/g, pad(value.getUTCMinutes()))
+    .replace(/ss/g, pad(value.getUTCSeconds()));
+  return out.replace(/'([^']*)'/g, "$1");
+}
+
+function rruleComponent(ical) {
+  return {
+    getAllProperties(name) {
+      if (name === "rrule") return [{ toICALString: () => ical }];
+      return [];
+    },
+  };
+}
+
 function loadSyncScript(calendarListGet) {
   const logs = [];
   const context = {
+    Utilities: {
+      formatDate: formatLikeAppsScript,
+    },
     Logger: {
       log(message) {
         logs.push(String(message));
@@ -129,6 +166,34 @@ check(
 check(
   missing.logs.some((line) => line.includes("Cannot access calendar")),
   "unknown calendar IDs log an access error"
+);
+
+const cleanupUntil = loaded.parseRecurrenceRule(
+  rruleComponent("RRULE:FREQ=WEEKLY;UNTIL=20261231T211500;BYDAY=FR"),
+  0
+);
+check(cleanupUntil.length === 1, "a recurrence rule is returned");
+check(
+  cleanupUntil[0] === "RRULE:FREQ=WEEKLY;UNTIL=20261231T211500Z;BYDAY=FR",
+  "31 December 2026 UNTIL stays in 2026"
+);
+
+const midYearUntil = loaded.parseRecurrenceRule(
+  rruleComponent("RRULE:FREQ=WEEKLY;BYDAY=TU;UNTIL=20260811T220000"),
+  0
+);
+check(
+  midYearUntil[0] === "RRULE:FREQ=WEEKLY;BYDAY=TU;UNTIL=20260811T220000Z",
+  "a mid-year UNTIL keeps its calendar year"
+);
+
+const openEnded = loaded.parseRecurrenceRule(
+  rruleComponent("RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=FR"),
+  0
+);
+check(
+  openEnded[0] === "RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=FR",
+  "a rule without UNTIL is left unchanged"
 );
 
 if (failures > 0) {

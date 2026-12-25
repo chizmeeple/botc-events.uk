@@ -884,7 +884,9 @@ function parseRecurrenceRule(vevent, utcOffset){
     var untilMatch = RegExp("(.*)(UNTIL=)(\\d\\d\\d\\d)(\\d\\d)(\\d\\d)T(\\d\\d)(\\d\\d)(\\d\\d)(;.*|\\b)", "g").exec(recIcal);
     if (untilMatch != null) {
       adjustedTime = new Date(Date.UTC(parseInt(untilMatch[3],10),parseInt(untilMatch[4], 10)-1,parseInt(untilMatch[5],10), parseInt(untilMatch[6],10), parseInt(untilMatch[7],10), parseInt(untilMatch[8],10)));
-      adjustedTime = (Utilities.formatDate(new Date(adjustedTime - utcOffset), "etc/GMT", "YYYYMMdd'T'HHmmss'Z'"));
+      // yyyy is the calendar year. YYYY is the week-year, which turns
+      // 31 December into the following year and extends the Discord reset.
+      adjustedTime = (Utilities.formatDate(new Date(adjustedTime - utcOffset), "etc/GMT", "yyyyMMdd'T'HHmmss'Z'"));
       recIcal = untilMatch[1] + untilMatch[2] + adjustedTime + untilMatch[9];
     }
 
