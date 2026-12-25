@@ -73,8 +73,14 @@ calendar.events.each_with_index do |event, i|
   unless description.include?(expected_source)
     errors << "#{label}: DESCRIPTION missing source summary #{expected_source.inspect}"
   end
-  unless description.include?("\n\n#{expected_source}\n\n")
-    errors << "#{label}: DESCRIPTION missing blank lines around the source summary"
+  unless description.end_with?(expected_source)
+    errors << "#{label}: DESCRIPTION must end with the source summary"
+  end
+  unless description.include?("#{CalendarDescription::DISCLAIMER}\n\n#{expected_source}")
+    errors << "#{label}: DESCRIPTION missing blank line between disclaimer and source summary"
+  end
+  unless description.include?("\n\n#{CalendarDescription::DISCLAIMER}")
+    errors << "#{label}: DESCRIPTION missing blank line before the disclaimer"
   end
 
   unless description.include?("https://botc-events.uk/")

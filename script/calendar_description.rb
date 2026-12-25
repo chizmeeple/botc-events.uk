@@ -35,18 +35,16 @@ module CalendarDescription
       lines.concat(link_lines)
     end
 
-    source_line = EventSource.summary_line(row["source"], discord_link: discord_link)
-
-    lines << "" unless lines.empty?
-    lines << source_line
     if end_time_missing
-      lines << ""
+      lines << "" unless lines.empty?
       lines << "End time estimated"
     end
     lines
   end
 
   def build(row, page_url:, discord_link:, end_time_missing: false)
-    (parts(row, page_url: page_url, discord_link: discord_link, end_time_missing: end_time_missing) + ["", DISCLAIMER]).join("\n")
+    source_line = EventSource.summary_line(row["source"], discord_link: discord_link)
+    body = parts(row, page_url: page_url, discord_link: discord_link, end_time_missing: end_time_missing)
+    (body + ["", DISCLAIMER, "", source_line]).join("\n")
   end
 end
