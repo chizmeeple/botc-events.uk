@@ -23,18 +23,30 @@ module CalendarDescription
     text = listing_text(row)
     lines << text unless text.empty?
 
+    link_lines = []
     signup = row["signup"].to_s.strip
-    lines << signup unless signup.empty?
+    link_lines << "Event sign-up: #{signup}" unless signup.empty?
 
     page = page_url.to_s.strip
-    lines << page unless page.empty?
+    link_lines << "More information: #{page}" unless page.empty?
 
-    lines << EventSource.summary_line(row["source"], discord_link: discord_link)
-    lines << "End time estimated" if end_time_missing
+    unless link_lines.empty?
+      lines << "" unless lines.empty?
+      lines.concat(link_lines)
+    end
+
+    source_line = EventSource.summary_line(row["source"], discord_link: discord_link)
+
+    lines << "" unless lines.empty?
+    lines << source_line
+    if end_time_missing
+      lines << ""
+      lines << "End time estimated"
+    end
     lines
   end
 
   def build(row, page_url:, discord_link:, end_time_missing: false)
-    (parts(row, page_url: page_url, discord_link: discord_link, end_time_missing: end_time_missing) + [DISCLAIMER]).join("\n")
+    (parts(row, page_url: page_url, discord_link: discord_link, end_time_missing: end_time_missing) + ["", DISCLAIMER]).join("\n")
   end
 end

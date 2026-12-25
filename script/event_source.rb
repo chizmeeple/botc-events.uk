@@ -54,7 +54,7 @@ module EventSource
     when "other"
       "Event information source: other."
     else
-      "Event information source: unknown."
+      "Event information source not specified; this usually means it was posted in this Discord server: #{discord}"
     end
   end
 end

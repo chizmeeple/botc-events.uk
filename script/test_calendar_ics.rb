@@ -34,8 +34,10 @@ row = {
 event = build_club_oneoff_event(row, feed_updated)
 description = event.description.to_s
 check(description.include?("Regular sessions in Chester"), "ICS description uses the group description")
-check(description.include?("https://example.test/book"), "ICS description includes the signup link")
-check(description.include?("https://botc-events.uk/clubs/chester-botches/"), "ICS description includes the group page")
+check(description.include?("Event sign-up: https://example.test/book"), "ICS description prefixes the signup link")
+check(description.include?("More information: https://botc-events.uk/clubs/chester-botches/"), "ICS description prefixes the group page")
+check(description.include?("Regular sessions in Chester\n\nEvent sign-up:"), "ICS description leaves a blank line after the group description")
+check(description.include?("\n\n#{CalendarDescription::DISCLAIMER}"), "ICS description leaves a blank line before the disclaimer")
 check(description.include?("BOTC UK Events Discord Google Form"), "ICS description names the Google Form source")
 check(description.include?(DISCORD_LINK), "ICS description includes the Discord link")
 check(description.include?(CalendarDescription::DISCLAIMER), "ICS description includes the disclaimer")
@@ -45,7 +47,12 @@ check(event.uid.to_s.end_with?("@botc-events.uk"), "ICS UID stays on the botc-ev
 unknown = row.merge("source" => nil)
 unknown.delete("source")
 unknown_event = build_club_oneoff_event(unknown, feed_updated)
-check(unknown_event.description.to_s.include?("Event information source: unknown."), "missing source is labelled unknown")
+unknown_description = unknown_event.description.to_s
+unknown_line = "Event information source not specified; this usually means it was posted in this Discord server: #{DISCORD_LINK}"
+check(unknown_description.include?(unknown_line), "missing source uses the BotC Events UK Discord sentence")
+check(unknown_description.include?("\n\n#{unknown_line}\n\n"), "missing source keeps blank lines around the source note")
+check(!unknown_description.include?("Event information source not specified."), "missing source does not use the no-link fallback")
+check(!unknown_description.include?("Event information source: unknown."), "missing source no longer uses the unknown label")
 
 github_event = build_club_oneoff_event(row.merge("source" => "github-update"), feed_updated)
 check(github_event.description.to_s.include?(EventSource::REPO_URL), "github-update source links to the repo")

@@ -73,6 +73,9 @@ calendar.events.each_with_index do |event, i|
   unless description.include?(expected_source)
     errors << "#{label}: DESCRIPTION missing source summary #{expected_source.inspect}"
   end
+  unless description.include?("\n\n#{expected_source}\n\n")
+    errors << "#{label}: DESCRIPTION missing blank lines around the source summary"
+  end
 
   unless description.include?("https://botc-events.uk/")
     errors << "#{label}: DESCRIPTION missing botc-events.uk page link"
