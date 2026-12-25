@@ -8,10 +8,9 @@ onto a Google Calendar.
 The live mapping writes to **BotC Events UK (sync testing)**. Keep that mapping
 unless the testing calendar is being retired.
 
-Temporary experiment: the sync currently leaves Google Calendar event `source`
-unset, instead of copying the ICS `URL`. The event digest is also salted so the
-next sync rewrites existing events. Revert both changes after checking the
-calendar display.
+The sync leaves Google Calendar event `source` unset. The ICS `URL` stays in
+the feed and in the event description as the signup link. Leaving `source`
+unset keeps the calendar name visible on the event.
 
 ## Public calendar
 
