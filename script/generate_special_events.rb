@@ -229,7 +229,6 @@ def main
         "eventname" => eventname,
         "based_in" => based_in,
         "description" => data["description"].to_s.strip,
-        "discord" => data["discord"].to_s.strip,
         "start_time" => start_t.iso8601,
         "end_time" => end_t&.iso8601,
         "location" => location,
@@ -241,7 +240,6 @@ def main
       occ["source"] = source unless source.empty?
       occ = occ.compact
       occ.delete("description") if occ["description"].to_s.strip.empty?
-      occ.delete("discord") if occ["discord"].to_s.strip.empty?
 
       next unless occ["cost"]
 

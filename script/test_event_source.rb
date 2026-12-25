@@ -39,18 +39,9 @@ check(
   EventSource.summary_line("other") == "Event information source: other.",
   "other summary uses the placeholder line"
 )
-club_discord = "https://discord.gg/club-example"
 check(
-  EventSource.summary_line(nil, club_discord: club_discord) == "Event information source not specified; this usually means it was posted in this Discord server: #{club_discord}",
-  "missing source uses the club Discord link"
-)
-check(
-  EventSource.summary_line(nil) == EventSource::UNKNOWN_NO_DISCORD,
-  "missing source without a club Discord link uses the no-link fallback"
-)
-check(
-  !EventSource.summary_line(nil).include?(discord),
-  "missing source does not invent the site Discord link"
+  EventSource.summary_line(nil, discord_link: discord) == "Event information source not specified; this usually means it was posted in this Discord server: #{discord}",
+  "missing source uses the BotC Events UK Discord link"
 )
 
 row = {
@@ -74,7 +65,7 @@ check(lines[5].include?("BOTC UK Events Discord server"), "description includes 
 check(lines[6] == "", "a blank line follows the source note")
 check(lines[7] == CalendarDescription::DISCLAIMER, "description ends with the disclaimer")
 
-unknown_row = row.merge("source" => nil, "discord" => club_discord)
+unknown_row = row.merge("source" => nil)
 unknown_row.delete("source")
 unknown_text = CalendarDescription.build(
   unknown_row,
@@ -84,11 +75,12 @@ unknown_text = CalendarDescription.build(
 unknown_lines = unknown_text.split("\n", -1)
 check(unknown_lines[4] == "", "unknown-source descriptions keep a blank line before the source note")
 check(
-  unknown_lines[5] == "Event information source not specified; this usually means it was posted in this Discord server: #{club_discord}",
-  "unknown-source descriptions use the club Discord sentence"
+  unknown_lines[5] == "Event information source not specified; this usually means it was posted in this Discord server: #{discord}",
+  "unknown-source descriptions use the BotC Events UK Discord sentence"
 )
 check(unknown_lines[6] == "", "unknown-source descriptions keep a blank line after the source note")
 check(unknown_lines[7] == CalendarDescription::DISCLAIMER, "unknown-source descriptions still end with the disclaimer")
+check(!unknown_text.include?("Event information source not specified."), "unknown-source descriptions do not use the no-link fallback")
 
 no_signup = row.merge("signup" => "")
 no_signup_text = CalendarDescription.build(

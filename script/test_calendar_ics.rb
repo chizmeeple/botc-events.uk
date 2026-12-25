@@ -44,28 +44,15 @@ check(description.include?(CalendarDescription::DISCLAIMER), "ICS description in
 check(Array(event.categories).flatten.map(&:to_s).include?("botc-events.uk"), "ICS event is categorised as botc-events.uk")
 check(event.uid.to_s.end_with?("@botc-events.uk"), "ICS UID stays on the botc-events.uk domain")
 
-unknown = row.merge("source" => nil, "discord" => "https://discord.gg/club-example")
+unknown = row.merge("source" => nil)
 unknown.delete("source")
 unknown_event = build_club_oneoff_event(unknown, feed_updated)
 unknown_description = unknown_event.description.to_s
-check(
-  unknown_description.include?("Event information source not specified; this usually means it was posted in this Discord server: https://discord.gg/club-example"),
-  "missing source uses the club Discord sentence"
-)
-check(unknown_description.include?("\n\nEvent information source not specified;"), "missing source keeps a blank line before the source note")
-check(unknown_description.include?("https://discord.gg/club-example\n\n#{CalendarDescription::DISCLAIMER}"), "missing source keeps a blank line after the source note")
-
-unknown_no_discord = row.merge("source" => nil)
-unknown_no_discord.delete("source")
-unknown_no_discord_event = build_club_oneoff_event(unknown_no_discord, feed_updated)
-check(
-  unknown_no_discord_event.description.to_s.include?(EventSource::UNKNOWN_NO_DISCORD),
-  "missing source without a club Discord link uses the no-link fallback"
-)
-check(
-  !unknown_no_discord_event.description.to_s.include?("this usually means it was posted in this Discord server"),
-  "missing club Discord does not invent a server link"
-)
+unknown_line = "Event information source not specified; this usually means it was posted in this Discord server: #{DISCORD_LINK}"
+check(unknown_description.include?(unknown_line), "missing source uses the BotC Events UK Discord sentence")
+check(unknown_description.include?("\n\n#{unknown_line}\n\n"), "missing source keeps blank lines around the source note")
+check(!unknown_description.include?("Event information source not specified."), "missing source does not use the no-link fallback")
+check(!unknown_description.include?("Event information source: unknown."), "missing source no longer uses the unknown label")
 
 github_event = build_club_oneoff_event(row.merge("source" => "github-update"), feed_updated)
 check(github_event.description.to_s.include?(EventSource::REPO_URL), "github-update source links to the repo")

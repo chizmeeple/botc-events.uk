@@ -35,11 +35,7 @@ module CalendarDescription
       lines.concat(link_lines)
     end
 
-    source_line = EventSource.summary_line(
-      row["source"],
-      discord_link: discord_link,
-      club_discord: row["discord"]
-    )
+    source_line = EventSource.summary_line(row["source"], discord_link: discord_link)
 
     lines << "" unless lines.empty?
     lines << source_line

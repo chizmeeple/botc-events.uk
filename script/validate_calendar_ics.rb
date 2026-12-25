@@ -4,38 +4,10 @@
 # Validates source/calendar/events.ics produced by script/generate_calendar_ics.rb.
 # Usage: ruby script/validate_calendar_ics.rb [path]
 
-require "date"
 require "icalendar"
-require "yaml"
 
 require_relative "calendar_description"
 require_relative "event_source"
-
-def frontmatter_discord_by_group_id(root)
-  map = {}
-  patterns = [
-    File.join(root, "source", "_clubs", "*.md"),
-    File.join(root, "source", "_special_events", "*.md")
-  ]
-  patterns.each do |pattern|
-    Dir.glob(pattern).each do |path|
-      text = File.read(path)
-      next unless text.start_with?("---")
-
-      parts = text.split(/^---\s*$/, 3)
-      next if parts.size < 3
-
-      data = YAML.safe_load(parts[1], permitted_classes: [Date])
-      next unless data.is_a?(Hash)
-
-      slug = File.basename(path, ".md")
-      group_id = data["group_id"].to_s.strip
-      group_id = slug if group_id.empty?
-      map[group_id] = data["discord"].to_s.strip
-    end
-  end
-  map
-end
 
 path = ARGV[0] || File.expand_path("../source/calendar/events.ics", __dir__)
 
@@ -55,7 +27,6 @@ errors = []
 uids = {}
 root = File.expand_path("..", __dir__)
 discord_link = EventSource.discord_link_from_config(root)
-discord_by_group = frontmatter_discord_by_group_id(root)
 
 calendar.events.each_with_index do |event, i|
   uid = event.uid.to_s.strip
@@ -98,12 +69,7 @@ calendar.events.each_with_index do |event, i|
     errors << "#{label}: DESCRIPTION missing disclaimer"
   end
 
-  group_id = uid.split("@", 2).first.to_s.split(".", 2).first
-  expected_source = EventSource.summary_line(
-    source_text,
-    discord_link: discord_link,
-    club_discord: discord_by_group[group_id]
-  )
+  expected_source = EventSource.summary_line(source_text, discord_link: discord_link)
   unless description.include?(expected_source)
     errors << "#{label}: DESCRIPTION missing source summary #{expected_source.inspect}"
   end
