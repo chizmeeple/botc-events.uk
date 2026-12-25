@@ -38,8 +38,19 @@ module EventSource
     DEFAULT_DISCORD_LINK
   end
 
+  UNKNOWN_NO_DISCORD = "Event information source not specified."
+
+  def unknown_summary_line(club_discord)
+    link = club_discord.to_s.strip
+    return UNKNOWN_NO_DISCORD if link.empty?
+
+    "Event information source not specified; this usually means it was posted in this Discord server: #{link}"
+  end
+
   # One-line ICS summary of where the listing came from.
-  def summary_line(value, discord_link: DEFAULT_DISCORD_LINK)
+  # club_discord is the group invite/server URL. It is used only for unknown
+  # sources, and is never replaced with the site-wide Discord link.
+  def summary_line(value, discord_link: DEFAULT_DISCORD_LINK, club_discord: nil)
     source = normalise(value)
     discord = discord_link.to_s.strip
     discord = DEFAULT_DISCORD_LINK if discord.empty?
@@ -54,7 +65,7 @@ module EventSource
     when "other"
       "Event information source: other."
     else
-      "Event information source: unknown."
+      unknown_summary_line(club_discord)
     end
   end
 end

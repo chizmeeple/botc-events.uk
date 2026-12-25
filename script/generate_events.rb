@@ -483,6 +483,9 @@ def main
     club_description = data["description"].to_s.strip
     club_description = nil if club_description.empty?
 
+    club_discord = data["discord"].to_s.strip
+    club_discord = nil if club_discord.empty?
+
     full_upcoming.each do |occ|
       row = {
         "slug" => slug,
@@ -491,6 +494,7 @@ def main
         "based_in" => based_in,
         "image" => club_image,
         "description" => club_description,
+        "discord" => club_discord,
         "eventname" => occ["eventname"],
         "start_time" => occ["start_time"],
         "end_time" => occ["end_time"],

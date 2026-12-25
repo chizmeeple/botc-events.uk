@@ -35,11 +35,18 @@ module CalendarDescription
       lines.concat(link_lines)
     end
 
-    footer = [EventSource.summary_line(row["source"], discord_link: discord_link)]
-    footer << "End time estimated" if end_time_missing
+    source_line = EventSource.summary_line(
+      row["source"],
+      discord_link: discord_link,
+      club_discord: row["discord"]
+    )
 
     lines << "" unless lines.empty?
-    lines.concat(footer)
+    lines << source_line
+    if end_time_missing
+      lines << ""
+      lines << "End time estimated"
+    end
     lines
   end
 

@@ -39,9 +39,18 @@ check(
   EventSource.summary_line("other") == "Event information source: other.",
   "other summary uses the placeholder line"
 )
+club_discord = "https://discord.gg/club-example"
 check(
-  EventSource.summary_line(nil) == "Event information source: unknown.",
-  "missing source is treated as unknown"
+  EventSource.summary_line(nil, club_discord: club_discord) == "Event information source not specified; this usually means it was posted in this Discord server: #{club_discord}",
+  "missing source uses the club Discord link"
+)
+check(
+  EventSource.summary_line(nil) == EventSource::UNKNOWN_NO_DISCORD,
+  "missing source without a club Discord link uses the no-link fallback"
+)
+check(
+  !EventSource.summary_line(nil).include?(discord),
+  "missing source does not invent the site Discord link"
 )
 
 row = {
@@ -62,8 +71,24 @@ check(lines[2] == "Event sign-up: https://example.test/book", "description prefi
 check(lines[3] == "More information: https://botc-events.uk/clubs/chester-botches/", "description prefixes the group page")
 check(lines[4] == "", "a blank line follows the calendar links")
 check(lines[5].include?("BOTC UK Events Discord server"), "description includes the Discord source line")
-check(lines[6] == "", "a blank line precedes the disclaimer")
+check(lines[6] == "", "a blank line follows the source note")
 check(lines[7] == CalendarDescription::DISCLAIMER, "description ends with the disclaimer")
+
+unknown_row = row.merge("source" => nil, "discord" => club_discord)
+unknown_row.delete("source")
+unknown_text = CalendarDescription.build(
+  unknown_row,
+  page_url: "https://botc-events.uk/clubs/chester-botches/",
+  discord_link: discord
+)
+unknown_lines = unknown_text.split("\n", -1)
+check(unknown_lines[4] == "", "unknown-source descriptions keep a blank line before the source note")
+check(
+  unknown_lines[5] == "Event information source not specified; this usually means it was posted in this Discord server: #{club_discord}",
+  "unknown-source descriptions use the club Discord sentence"
+)
+check(unknown_lines[6] == "", "unknown-source descriptions keep a blank line after the source note")
+check(unknown_lines[7] == CalendarDescription::DISCLAIMER, "unknown-source descriptions still end with the disclaimer")
 
 no_signup = row.merge("signup" => "")
 no_signup_text = CalendarDescription.build(
