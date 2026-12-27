@@ -73,8 +73,8 @@ calendar.events.each_with_index do |event, i|
   unless description.include?(expected_source)
     errors << "#{label}: DESCRIPTION missing source summary #{expected_source.inspect}"
   end
-  unless description.end_with?(expected_source)
-    errors << "#{label}: DESCRIPTION must end with the source summary"
+  unless description.end_with?("#{expected_source}\n\n#{CalendarDescription::MANAGED_BY}")
+    errors << "#{label}: DESCRIPTION must end with the automatically managed line after the source summary"
   end
   unless description.include?("#{CalendarDescription::DISCLAIMER}\n\n#{expected_source}")
     errors << "#{label}: DESCRIPTION missing blank line between disclaimer and source summary"
