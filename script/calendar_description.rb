@@ -5,7 +5,7 @@ require_relative "event_source"
 # Builds ICS DESCRIPTION text for club and special events.
 module CalendarDescription
   DISCLAIMER = "Disclaimer: Signup and ticket links go to other websites we don't control, and we aren't responsible for their content. Please confirm details with the organisers and buy any tickets before travelling."
-  ADDED_BY = "Automatically added by botc-events.uk: #{EventSource::REPO_URL.chomp("/")}"
+  MANAGED_BY = "This event is automatically managed by botc-events.uk: #{EventSource::REPO_URL.chomp("/")}"
 
   module_function
 
@@ -46,6 +46,6 @@ module CalendarDescription
   def build(row, page_url:, discord_link:, end_time_missing: false)
     source_line = EventSource.summary_line(row["source"], discord_link: discord_link)
     body = parts(row, page_url: page_url, discord_link: discord_link, end_time_missing: end_time_missing)
-    (body + ["", DISCLAIMER, "", source_line, "", ADDED_BY]).join("\n")
+    (body + ["", DISCLAIMER, "", source_line, "", MANAGED_BY]).join("\n")
   end
 end
