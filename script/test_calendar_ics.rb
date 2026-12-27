@@ -41,7 +41,8 @@ check(description.include?("\n\n#{CalendarDescription::DISCLAIMER}\n\n"), "ICS d
 check(description.include?("BOTC UK Events Discord Google Form"), "ICS description names the Google Form source")
 check(description.include?(DISCORD_LINK), "ICS description includes the Discord link")
 check(description.include?(CalendarDescription::DISCLAIMER), "ICS description includes the disclaimer")
-check(description.end_with?("Shared via the BOTC UK Events Discord Google Form: #{DISCORD_LINK}"), "ICS description ends with the source note")
+added_by = "Automatically added by botc-events.uk: https://github.com/chizmeeple/botc-events.uk"
+check(description.end_with?("Shared via the BOTC UK Events Discord Google Form: #{DISCORD_LINK}\n\n#{added_by}"), "ICS description ends with the automatically added line after the source note")
 check(Array(event.categories).flatten.map(&:to_s).include?("botc-events.uk"), "ICS event is categorised as botc-events.uk")
 check(event.uid.to_s.end_with?("@botc-events.uk"), "ICS UID stays on the botc-events.uk domain")
 
@@ -52,12 +53,12 @@ unknown_description = unknown_event.description.to_s
 unknown_line = "Event information source not specified; this usually means it was posted in this Discord server: #{DISCORD_LINK}"
 check(unknown_description.include?(unknown_line), "missing source uses the BotC Events UK Discord sentence")
 check(unknown_description.include?("#{CalendarDescription::DISCLAIMER}\n\n#{unknown_line}"), "missing source follows the disclaimer after a blank line")
-check(unknown_description.end_with?(unknown_line), "missing source is the last line of the description")
+check(unknown_description.end_with?("#{unknown_line}\n\n#{added_by}"), "missing source is followed by the automatically added line")
 check(!unknown_description.include?("Event information source not specified."), "missing source does not use the no-link fallback")
 check(!unknown_description.include?("Event information source: unknown."), "missing source no longer uses the unknown label")
 
 github_event = build_club_oneoff_event(row.merge("source" => "github-update"), feed_updated)
-check(github_event.description.to_s.include?(EventSource::REPO_URL), "github-update source links to the repo")
+check(github_event.description.to_s.include?("Submitted via GitHub: #{EventSource::REPO_URL}"), "github-update source links to the repo")
 
 if $failures.positive?
   warn "#{$failures} failure(s)"
