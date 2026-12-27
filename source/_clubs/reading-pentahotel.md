@@ -34,11 +34,7 @@ events:
       startdate: 2027-01-23
       starttime: 1500
       endtime: 2300
-      location:
-        name: "Pentahotel Reading"
-        address: "Oxford Rd, Reading RG1 7RH"
-        lat: 51.45486166562228
-        lng: -0.9781043795507257
+      location: tba
       source: google-form
   recurring:
     - eventname: Reading Pentahotel

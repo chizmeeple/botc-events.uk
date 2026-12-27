@@ -60,6 +60,20 @@ check(!unknown_description.include?("Event information source: unknown."), "miss
 github_event = build_club_oneoff_event(row.merge("source" => "github-update"), feed_updated)
 check(github_event.description.to_s.include?(EventSource::REPO_URL), "github-update source links to the repo")
 
+check(event.location.to_s.include?("30 Church Road"), "confirmed venues populate the ICS location")
+check(!description.include?(CalendarDescription::UNCONFIRMED_VENUE), "confirmed venues omit the unconfirmed venue note")
+
+%w[tba tbc].each do |value|
+  unconfirmed = build_club_oneoff_event(row.merge("location" => value), feed_updated)
+  check(unconfirmed.location.nil?, "#{value} leaves the ICS location empty")
+  note = "NOTE: the venue for this event has not yet been confirmed."
+  check(unconfirmed.description.to_s.include?("chester-botches/\n\n#{note}\n\n#{CalendarDescription::DISCLAIMER}"), "#{value} adds the unconfirmed venue note before the disclaimer")
+
+  series = build_recurring_series_event([row.merge("location" => value, "event_id" => "series", "special_event_id" => nil, "rrule" => "FREQ=WEEKLY;BYDAY=SA")], feed_updated)
+  check(series.location.nil?, "#{value} leaves the recurring ICS location empty")
+  check(series.description.to_s.include?(note), "#{value} adds the unconfirmed venue note to recurring series")
+end
+
 if $failures.positive?
   warn "#{$failures} failure(s)"
   exit 1

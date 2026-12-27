@@ -90,7 +90,9 @@
     var parking = loc.parking;
     var parkingList = Array.isArray(parking) ? parking : [];
     var hasVenueInfo = parkingList.length > 0;
-    if (loc.name || loc.address) {
+    if (loc === "tba" || loc === "tbc") {
+      venueBlock = '<div class="upcoming-event-card__venue-block"><div class="upcoming-event-card__venue">The venue for this event has not yet been confirmed.</div></div>';
+    } else if (loc.name || loc.address) {
       var venue = "";
       if (loc.name) {
         var dirs = "";

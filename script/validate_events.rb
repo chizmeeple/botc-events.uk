@@ -9,6 +9,7 @@
 require "json"
 
 require_relative "event_source"
+require_relative "event_location"
 
 path = ARGV[0] || File.expand_path("../source/_data/rendered_events.json", __dir__)
 
@@ -84,6 +85,8 @@ by_slug.each do |slug, club_data|
           errors << "#{slug} event ##{i}: missing \"location.#{key}\""
         end
       end
+    elsif !loc.nil? && !EventLocation::UNCONFIRMED.include?(loc)
+      errors << "#{slug} event ##{i}: invalid \"location\" #{loc.inspect}"
     end
   end
 end

@@ -14,6 +14,7 @@ require "time"
 require_relative "calendar_uid"
 require_relative "calendar_description"
 require_relative "event_source"
+require_relative "event_location"
 require_relative "recurrence_rules"
 
 SITE_URL = "https://botc-events.uk"
@@ -95,7 +96,7 @@ def build_club_oneoff_event(row, feed_updated)
   if row["location"].is_a?(Hash) && row["location"]["address"].to_s.strip != ""
     parts << row["location"]["address"]
   end
-  event.location = parts.join(", ") if parts.any?
+  event.location = parts.join(", ") if parts.any? && !EventLocation.unconfirmed?(row["location"])
 
   slug = row["slug"].to_s.strip
   page_url = slug != "" ? "#{SITE_URL}/clubs/#{slug}/" : ""
@@ -170,7 +171,7 @@ def build_recurring_series_event(rows, feed_updated)
   if first["location"].is_a?(Hash) && first["location"]["address"].to_s.strip != ""
     parts << first["location"]["address"]
   end
-  event.location = parts.join(", ") if parts.any?
+  event.location = parts.join(", ") if parts.any? && !EventLocation.unconfirmed?(first["location"])
 
   slug = first["slug"].to_s.strip
   page_url = slug != "" ? "#{SITE_URL}/clubs/#{slug}/" : ""

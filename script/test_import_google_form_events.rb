@@ -244,16 +244,16 @@ Dir.mktmpdir do |dir|
   env = { "BOTC_CLUBS_DIR" => clubs_dir }
   import = File.expand_path("import_google_form_events.rb", __dir__)
   out, err, status = Open3.capture3(env, "bundle", "exec", "ruby", import, "--csv", csv_path)
-  check(!status.success?, "unmatched TBA venue exits 1")
+  check(status.success?, "TBA venue import exits 0 (#{out} #{err})")
   check(out.include?("york-up-a-level 2027-01-16"), "uses the signup link when the venue is only the town (#{out} #{err})")
-  check(out.include?("no matching location") || out.include?("TBA"), "does not invent a venue for a TBA listing (#{out})")
 
   york = YAML.safe_load(File.read(File.join(clubs_dir, "york-up-a-level.md")).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
   check(york.dig("events", "adhoc").any? { |ev| ev["startdate"].to_s == "2027-01-16" }, "adds the York Up A Level date")
   patch = YAML.safe_load(File.read(File.join(clubs_dir, "york-patch.md")).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
   check(patch.dig("events", "adhoc").none? { |ev| ev["startdate"].to_s == "2027-01-16" }, "does not assign the York town venue to Patch")
   reading = YAML.safe_load(File.read(File.join(clubs_dir, "reading-pentahotel.md")).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
-  check(reading.dig("events", "adhoc").nil? || reading.dig("events", "adhoc").none? { |ev| ev["startdate"].to_s == "2027-01-23" }, "leaves the TBA Reading date unmatched")
+  tba = reading.dig("events", "adhoc")&.find { |ev| ev["startdate"].to_s == "2027-01-23" }
+  check(tba && tba["location"] == "tba", "stores a TBA venue as location: tba")
 
   csv_path = File.join(dir, "reading.csv")
   File.write(csv_path, <<~CSV)
@@ -268,6 +268,24 @@ Dir.mktmpdir do |dir|
   added = reading.dig("events", "adhoc")&.find { |ev| ev["startdate"].to_s == "2027-01-09" }
   check(!added.nil?, "adds the Reading Pentahotel date as adhoc")
   check(added && added["location"].is_a?(Hash) && added["location"]["name"] == "Pentahotel Reading", "copies the existing inline venue")
+
+  reimport = lambda do |date, venue|
+    File.write(csv_path, <<~CSV)
+      Date,Town or City,Start time in a 24 hour clock,End time in a 24 hour clock,Venue,Price,Sign up link
+      #{date},Reading,15:00:00,23:00:00,#{venue},Free,https://www.meetup.com/reading-blood-on-the-clocktower-alternate-weekends/events/1
+    CSV
+    out, err, status = Open3.capture3(env, "bundle", "exec", "ruby", import, "--csv", csv_path)
+    data = YAML.safe_load(File.read(File.join(clubs_dir, "reading-pentahotel.md")).split(/^---\s*$/, 3)[1], permitted_classes: [Date])
+    iso = Date.strptime(date, "%d/%m/%Y").iso8601
+    [status, "#{out} #{err}", data.dig("events", "adhoc").find { |ev| ev["startdate"].to_s == iso }]
+  end
+
+  status, log, ev = reimport.call("09/01/2027", "Pentahotel (Tbc)")
+  check(status.success? && ev["location"] == "tbc", "re-process replaces an inline venue with location: tbc (#{log})")
+  status, log, ev = reimport.call("09/01/2027", "Pentahotel")
+  check(status.success? && ev["location"].is_a?(Hash) && ev["location"]["name"] == "Pentahotel Reading", "re-process restores an inline venue once confirmed (#{log})")
+  status, log, ev = reimport.call("30/01/2027", "Pentahotel Reading Tbackroom")
+  check(status.success? && ev["location"].is_a?(Hash), "only matches tba and tbc as whole words (#{log})")
 end
 
 Dir.mktmpdir do |dir|
