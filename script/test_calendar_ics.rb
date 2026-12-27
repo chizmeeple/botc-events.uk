@@ -41,7 +41,7 @@ check(description.include?("\n\n#{CalendarDescription::DISCLAIMER}\n\n"), "ICS d
 check(description.include?("BOTC UK Events Discord Google Form"), "ICS description names the Google Form source")
 check(description.include?(DISCORD_LINK), "ICS description includes the Discord link")
 check(description.include?(CalendarDescription::DISCLAIMER), "ICS description includes the disclaimer")
-managed_by = "This event is automatically managed by botc-events.uk: https://github.com/chizmeeple/botc-events.uk"
+managed_by = "This event is automatically managed by botc-events.uk"
 check(description.end_with?("Shared via the BOTC UK Events Discord Google Form: #{DISCORD_LINK}\n\n#{managed_by}"), "ICS description ends with the automatically managed line after the source note")
 check(Array(event.categories).flatten.map(&:to_s).include?("botc-events.uk"), "ICS event is categorised as botc-events.uk")
 check(event.uid.to_s.end_with?("@botc-events.uk"), "ICS UID stays on the botc-events.uk domain")
@@ -58,7 +58,7 @@ check(!unknown_description.include?("Event information source not specified."), 
 check(!unknown_description.include?("Event information source: unknown."), "missing source no longer uses the unknown label")
 
 github_event = build_club_oneoff_event(row.merge("source" => "github-update"), feed_updated)
-check(github_event.description.to_s.include?("Submitted via GitHub: #{EventSource::REPO_URL}"), "github-update source links to the repo")
+check(github_event.description.to_s.include?(EventSource::REPO_URL), "github-update source links to the repo")
 
 if $failures.positive?
   warn "#{$failures} failure(s)"

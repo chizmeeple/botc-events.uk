@@ -5,7 +5,7 @@ require_relative "event_source"
 # Builds ICS DESCRIPTION text for club and special events.
 module CalendarDescription
   DISCLAIMER = "Disclaimer: Signup and ticket links go to other websites we don't control, and we aren't responsible for their content. Please confirm details with the organisers and buy any tickets before travelling."
-  MANAGED_BY = "This event is automatically managed by botc-events.uk: #{EventSource::REPO_URL.chomp("/")}"
+  MANAGED_BY = "This event is automatically managed by botc-events.uk"
 
   module_function
 

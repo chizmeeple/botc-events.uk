@@ -64,7 +64,7 @@ check(lines[4] == "", "a blank line follows the calendar links")
 check(lines[5] == CalendarDescription::DISCLAIMER, "description includes the disclaimer after the links")
 check(lines[6] == "", "a blank line follows the disclaimer")
 check(lines[7].include?("BOTC UK Events Discord server"), "description includes the Discord source line")
-managed_by = "This event is automatically managed by botc-events.uk: https://github.com/chizmeeple/botc-events.uk"
+managed_by = "This event is automatically managed by botc-events.uk"
 check(lines[8] == "", "a blank line follows the source note")
 check(lines[9] == managed_by && lines.size == 10, "description ends with the automatically managed line")
 
