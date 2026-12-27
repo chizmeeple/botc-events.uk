@@ -54,7 +54,9 @@
         lines.push("### " + occ.eventname);
         lines.push("");
         lines.push("- " + startDate + " ⋅ " + startTime);
-        if (locName || locAddr) {
+        if (loc === "tba" || loc === "tbc") {
+          lines.push("- The venue for this event has not yet been confirmed.");
+        } else if (locName || locAddr) {
           var locLine = locName ? "**" + locName + "**" : "";
           if (locAddr) locLine += (locLine ? ", " : "") + locAddr;
           lines.push("- " + locLine);

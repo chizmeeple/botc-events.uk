@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Blessings on the Clocktower
 based_in: Derby
 group_id: derby-blessings-on-the-clocktower
@@ -22,6 +22,16 @@ locations:
     lat: 52.9256997
     lng: -1.4804496
 events:
+  adhoc:
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270126
+      signup: https://discord.gg/hkeWzdR3S
+      cost: Free
+      startdate: 2027-01-26
+      starttime: 1800
+      endtime: 2200
+      location: the-bless
+      source: google-form
   recurring:
     - eventname: Blood on the Clocktower
       event_id: blood-on-the-clocktower

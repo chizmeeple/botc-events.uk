@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: Blood on the Clocktower at Board & Sword
 based_in: Lancaster
 group_id: lancaster-board-and-sword
@@ -95,4 +96,22 @@ events:
       starttime: 1300
       endtime: 1700
       location: board-and-sword
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270110
+      signup: https://www.boardandsword.co.uk/
+      cost: £5
+      startdate: 2027-01-10
+      starttime: 1300
+      endtime: 1700
+      location: board-and-sword
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270124
+      signup: https://www.boardandsword.co.uk/
+      cost: £5
+      startdate: 2027-01-24
+      starttime: 1300
+      endtime: 1700
+      location: board-and-sword
+      source: google-form
 ---

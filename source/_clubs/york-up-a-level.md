@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Up A Level
 based_in: York
 group_id: york-up-a-level
@@ -66,4 +66,31 @@ events:
       starttime: 1830
       endtime: 2200
       location: up-a-level
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270102
+      signup: https://up-a-level-events.netlify.app/?e=2057d463-68f8-4b64-8e19-13e6e5257fb8
+      cost: £5
+      startdate: 2027-01-02
+      starttime: 1830
+      endtime: 2200
+      location: up-a-level
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270116
+      signup: https://up-a-level-events.netlify.app/?e=92c49916-36b3-4246-b9bd-a632f2e2a47e
+      cost: £5
+      startdate: 2027-01-16
+      starttime: 1830
+      endtime: 2200
+      location: up-a-level
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270130
+      signup: https://up-a-level-events.netlify.app/?e=72c78711-81d8-42cd-8ce1-64c3ec7224ce
+      cost: £5
+      startdate: 2027-01-30
+      starttime: 1830
+      endtime: 2200
+      location: up-a-level
+      source: google-form
 ---

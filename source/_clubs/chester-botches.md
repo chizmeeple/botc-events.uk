@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: BOTChes
 based_in: Chester
 group_id: chester-botches
@@ -105,4 +106,13 @@ events:
       endtime: 2200
       location: vernon-institute
       special_event_id: blood-on-the-clocktower-20261208
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270126
+      signup: https://bit.ly/BOTChesDiscord
+      cost: £10
+      startdate: 2027-01-26
+      starttime: 1800
+      endtime: 2200
+      location: vernon-institute
+      source: google-form
 ---

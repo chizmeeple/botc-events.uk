@@ -3,6 +3,7 @@ display_2026_cleanup_message: false
 name: Gates of Cerberus (Middlesbrough)
 based_in: Middlesbrough
 group_id: middlesbrough-gates-of-cerberus
+last_event_notification: 2026-12-25
 image: ''
 website: ''
 meetup: ''
@@ -42,7 +43,7 @@ events:
     startdate: 2027-01-08
     starttime: 1830
     endtime: 2300
-    rrule: FREQ=WEEKLY;INTERVAL=2;BYDAY=FR
+    rrule: FREQ=WEEKLY;INTERVAL=2;BYDAY=FR;UNTIL=20270219T230000
     location: gates-of-cerberus
   adhoc:
   - eventname: Blood on the Clocktower

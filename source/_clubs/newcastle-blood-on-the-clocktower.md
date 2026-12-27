@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: "Blood on the Clocktower"
 based_in: "Newcastle"
 # Stable ID for calendar feeds and APIs; do not change when renaming the file or URL slug.
@@ -466,4 +467,49 @@ events:
       starttime: 1830
       endtime: 2300
       location: "bridge-hotel"
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270120
+      signup: https://aftergame.app/events/65463abb-9b24-4e7e-b37c-9d37f6ade61b
+      cost: £5
+      startdate: 2027-01-20
+      starttime: 1830
+      endtime: 2200
+      location: bridge-hotel
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270104
+      signup: https://aftergame.app/events/7eb8c316-4a41-4844-b9d8-1173daac18ed
+      cost: £5
+      startdate: 2027-01-04
+      starttime: 1830
+      endtime: 2215
+      location: bridge-hotel
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270125
+      signup: https://aftergame.app/events/5c894809-6f9b-4310-a188-ea6467844ee2
+      cost: £5
+      startdate: 2027-01-25
+      starttime: 1830
+      endtime: 2015
+      location: bridge-hotel
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270115
+      signup: https://aftergame.app/events/254dbe54-3a7b-4512-98c4-79b44de85cf4
+      cost: £5
+      startdate: 2027-01-15
+      starttime: 1830
+      endtime: 2200
+      location: clubhouse
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270122
+      signup: https://aftergame.app/events/3844c3e9-65d3-4ba7-b83f-1f5d2a879417
+      cost: £5
+      startdate: 2027-01-22
+      starttime: 1830
+      endtime: 2200
+      location: clubhouse
+      source: google-form
 ---

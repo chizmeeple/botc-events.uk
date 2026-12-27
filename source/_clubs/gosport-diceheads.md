@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Gosport Clocktower @ Diceheads
 based_in: Gosport
 group_id: gosport-diceheads
@@ -94,4 +94,22 @@ events:
       endtime: 2100
       location: diceheads
       special_event_id: blood-on-the-clocktower-at-diceheads-20260425
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270115
+      signup: https://discord.gg/DeXFsaxhb
+      cost: £5
+      startdate: 2027-01-15
+      starttime: 1800
+      endtime: 2100
+      location: diceheads
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270129
+      signup: https://discord.gg/DeXFsaxhb
+      cost: £5
+      startdate: 2027-01-29
+      starttime: 1800
+      endtime: 2100
+      location: diceheads
+      source: google-form
 ---

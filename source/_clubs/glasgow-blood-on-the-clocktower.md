@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Townsfolk Make Glasgow
 based_in: Glasgow
 group_id: glasgow-blood-on-the-clocktower
@@ -91,4 +91,22 @@ events:
     endtime: 2230
     location: bacchus
     special_event_id: blood-on-the-clocktower-20261027
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270107
+    signup: https://www.eventbrite.co.uk/o/52202023043
+    cost: Free
+    startdate: 2027-01-07
+    starttime: 1830
+    endtime: 2200
+    location: bacchus
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270119
+    signup: https://www.eventbrite.co.uk/o/52202023043
+    cost: Free
+    startdate: 2027-01-19
+    starttime: 1830
+    endtime: 2200
+    location: bacchus
+    source: google-form
 ---

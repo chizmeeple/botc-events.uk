@@ -25,3 +25,7 @@ fi
 ruby script/validate_clubs.rb
 ruby script/generate_events.rb
 ruby script/validate_events.rb
+ruby script/generate_special_events.rb
+ruby script/validate_special_events.rb
+ruby script/generate_calendar_ics.rb
+ruby script/validate_calendar_ics.rb

@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: Exeter Board Gamers
 based_in: Exeter
 group_id: exeter-exeter-board-gamers
@@ -132,4 +133,22 @@ events:
     endtime: 2230
     location: white-hart
     special_event_id: blood-on-the-clocktower-20261120
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270103
+    signup: https://meetu.ps/e/QsNPZ/13shqr/i
+    cost: Free
+    startdate: 2027-01-03
+    starttime: 1215
+    endtime: 1830
+    location: white-hart
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270115
+    signup: https://meetu.ps/e/QsNQ8/13shqr/i
+    cost: Free
+    startdate: 2027-01-15
+    starttime: 1700
+    endtime: 2200
+    location: white-hart
+    source: google-form
 ---

@@ -1,8 +1,9 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Diverse Demons
 based_in: Crookham Village (Fleet)
 group_id: fleet-church-crookham-diverse-demons
+last_event_notification: 2026-12-25
 image: diverse-demons.png
 website: https://diversedemons.org/
 meetup: ''
@@ -37,6 +38,15 @@ events:
     rrule: FREQ=MONTHLY;BYDAY=1WE,3WE;UNTIL=20261231T223000
     location: crookham-street-social-club
     event_id: crookham-street-social-club
+  - eventname: Crookham Street Social Club
+    signup: https://diversedemons.org/
+    cost: "£1.50 (optional)"
+    startdate: 2027-01-06
+    starttime: 1915
+    endtime: 2230
+    rrule: FREQ=MONTHLY;BYDAY=1WE,3WE;UNTIL=20270219T223000
+    location: crookham-street-social-club
+    event_id: crookham-street-social-club-2027
   adhoc:
   - eventname: Crookham Street Social Club
     signup: https://meetu.ps/e/Qb9g2/TljJZ/i

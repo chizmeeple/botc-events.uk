@@ -62,6 +62,8 @@ when it gives a time or cost; mention the Eventbrite value if they differ.
   entry with a fresh `special_event_id`.
 - Copy `eventname`, `signup`, `cost`, times, and `location` from the latest
   matching adhoc (or the recurring series if that is the template).
+- Set `source: discord-channel` on every new event added from a Discord (or
+  similar) paste. Do not add `source` to events already in the file.
 - Prefer a URL, cost, or time from the paste when it states one. When the
   listing is on Eventbrite, fill anything the paste omits from the helper, as
   in Eventbrite above.
@@ -71,6 +73,15 @@ when it gives a time or cost; mention the Eventbrite value if they differ.
 - Keep adhoc chronological. Match the file's YAML indentation.
 - If a recurring series would also emit those dates, add matching `exdate`
   values. Do not delete past events.
+- After the date edits, refresh the group listing window:
+
+```bash
+PS1='> ' zsh --no-rcs -c 'ruby script/refresh_event_notification.rb source/_clubs/{file}.md'
+```
+
+  This sets `last_event_notification` to today and moves each recurring
+  `UNTIL` to eight weeks after that date. Leave an earlier explicit series
+  end date unchanged. Do not change the series `startdate`.
 
 ## Validate
 

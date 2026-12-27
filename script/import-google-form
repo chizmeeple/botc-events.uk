@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# Import or re-process a monthly Google Form spreadsheet.
+# Run from the repo root.
+cd "$(dirname "$0")/.."
+
+if [[ -d "/opt/homebrew/opt/chruby/share/chruby/" ]]; then
+    if [[ -z "${PROMPT_COMMAND+x}" ]]; then
+        PROMPT_COMMAND=""
+    fi
+
+    source "/opt/homebrew/opt/chruby/share/chruby/chruby.sh"
+    source "/opt/homebrew/opt/chruby/share/chruby/auto.sh"
+fi
+
+if [ -f .ruby-version ]; then
+    chruby "$(cat .ruby-version)"
+fi
+
+bundle exec ruby script/import_google_form_events.rb "$@"
+ruby script/validate_clubs.rb
+bundle exec ruby script/generate_events.rb
+ruby script/validate_events.rb
+bundle exec ruby script/generate_special_events.rb
+bundle exec ruby script/generate_calendar_ics.rb
+bundle exec ruby script/validate_calendar_ics.rb

@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Leeds Nerds
 based_in: Leeds
 group_id: leeds-the-tetley
@@ -63,6 +63,24 @@ events:
       endtime: 2200
       location: city-tap
       special_event_id: blood-on-the-clocktower-20261125
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270106
+      signup: https://www.meetup.com/leeds-nerds/
+      cost: Free
+      startdate: 2027-01-06
+      starttime: 1800
+      endtime: 2200
+      location: the-tetley
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270120
+      signup: https://www.meetup.com/leeds-nerds/
+      cost: Free
+      startdate: 2027-01-20
+      starttime: 1800
+      endtime: 2200
+      location: the-tetley
+      source: google-form
   recurring:
   - eventname: Blood on the Clocktower
     signup: https://www.meetup.com/leeds-nerds/events/

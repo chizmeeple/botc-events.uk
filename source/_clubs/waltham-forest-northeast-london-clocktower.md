@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: NorthEast London Clocktower
 based_in: Waltham Forest (London)
 group_id: waltham-forest-northeast-london-clocktower
@@ -68,4 +69,22 @@ events:
       starttime: 1500
       endtime: 2200
       location: the-county-arms
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270102
+      signup: https://forms.gle/wCB8aWEcH89nmRmW8
+      cost: Free
+      startdate: 2027-01-02
+      starttime: 1500
+      endtime: 2200
+      location: the-county-arms
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270116
+      signup: https://forms.gle/kBHy4C88UzYeHHgb6
+      cost: Free
+      startdate: 2027-01-16
+      starttime: 1500
+      endtime: 2200
+      location: the-county-arms
+      source: google-form
 ---

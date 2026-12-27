@@ -1,8 +1,9 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Meeplefolk
 based_in: Basingstoke
 group_id: basingstoke-meeplefolk
+last_event_notification: 2026-12-25
 image: basingstoke-meeplefolk.png
 website: ""
 meetup: ""
@@ -76,6 +77,33 @@ events:
       starttime: 1200
       endtime: 1630
       rrule: FREQ=MONTHLY;BYDAY=4SU;UNTIL=20261231T163000
+      location: wote-street-club
+    - eventname: Blood on the Clocktower
+      event_id: blood-on-the-clocktower-tuesday-2027
+      signup: https://aftergame.app/groups/meeplefolk
+      cost: "£4.00"
+      startdate: 2027-01-12
+      starttime: 1800
+      endtime: 2200
+      rrule: FREQ=MONTHLY;BYDAY=2TU,3TU,4TU,5TU;UNTIL=20270219T220000
+      location: wote-street-club
+    - eventname: Beginner Friendly
+      event_id: beginner-friendly-first-tuesday-2027
+      signup: https://aftergame.app/groups/meeplefolk
+      cost: "£4.00 (new players free)"
+      startdate: 2027-01-05
+      starttime: 1800
+      endtime: 2200
+      rrule: FREQ=MONTHLY;BYDAY=1TU;UNTIL=20270219T220000
+      location: wote-street-club
+    - eventname: Clocktower & Board Games
+      event_id: clocktower-and-board-games-fourth-sunday-2027
+      signup: https://aftergame.app/groups/meeplefolk
+      cost: "£4.50"
+      startdate: 2027-01-24
+      starttime: 1200
+      endtime: 1630
+      rrule: FREQ=MONTHLY;BYDAY=4SU;UNTIL=20270219T163000
       location: wote-street-club
   adhoc:
     - eventname: Halloween Games

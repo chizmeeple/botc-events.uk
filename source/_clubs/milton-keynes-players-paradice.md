@@ -1,5 +1,5 @@
 ---
-display_2026_cleanup_message: true
+display_2026_cleanup_message: false
 name: Players Paradice
 based_in: Milton Keynes
 group_id: milton-keynes-players-paradice
@@ -33,6 +33,25 @@ locations:
     lat: 52.0624009
     lng: -0.8099180
 events:
+  adhoc:
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270109
+    signup: https://discord.gg/FZUXDEgrwY
+    cost: "Free for your first session, £5 thereafter."
+    startdate: 2027-01-09
+    starttime: 1600
+    endtime: 2200
+    location: mead-centre
+    source: google-form
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270128
+    signup: https://discord.gg/FZUXDEgrwY
+    cost: "Free, please support the venue by purchasing food and drinks."
+    startdate: 2027-01-28
+    starttime: 1830
+    endtime: 2200
+    location: braai-shack
+    source: google-form
   recurring:
   - eventname: Blood on the Clocktower
     event_id: players-paradice-first-sunday

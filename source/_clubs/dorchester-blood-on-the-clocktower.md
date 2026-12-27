@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: Blood on the Clocktower
 based_in: Dorchester
 group_id: dorchester-blood-on-the-clocktower
@@ -47,4 +48,31 @@ events:
       starttime: 1930
       endtime: 2230
       location: junction-hotel
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270107
+      signup: https://discord.gg/PUTkJXwUJY
+      cost: Free
+      startdate: 2027-01-07
+      starttime: 1930
+      endtime: 2300
+      location: junction-hotel
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270121
+      signup: https://discord.gg/PUTkJXwUJY
+      cost: Free
+      startdate: 2027-01-21
+      starttime: 1930
+      endtime: 2300
+      location: junction-hotel
+      source: google-form
+    - eventname: "Blood on the Clocktower"
+      special_event_id: blood-on-the-clocktower-20270116
+      signup: https://discord.gg/PUTkJXwUJY
+      cost: Free
+      startdate: 2027-01-16
+      starttime: 1100
+      endtime: 1800
+      location: junction-hotel
+      source: google-form
 ---

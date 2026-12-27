@@ -1,4 +1,5 @@
 ---
+display_2026_cleanup_message: false
 name: Steam Crane
 based_in: Bristol
 group_id: bristol-steam-crane
@@ -91,4 +92,13 @@ events:
     endtime: 2300
     location: steam-crane
     special_event_id: games-night-20261126
+  - eventname: "Blood on the Clocktower"
+    special_event_id: blood-on-the-clocktower-20270101
+    signup: https://discord.gg/8vxkwestg9
+    cost: £4
+    startdate: 2027-01-01
+    starttime: 1300
+    endtime: 1900
+    location: steam-crane
+    source: google-form
 ---

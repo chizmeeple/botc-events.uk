@@ -20,6 +20,9 @@ require "tzinfo"
 require "yaml"
 
 require_relative "recurrence_rules"
+require_relative "event_source"
+require_relative "event_location"
+require_relative "event_notification"
 
 SITE_URL = "https://botc-events.uk"
 
@@ -133,7 +136,7 @@ def parse_hhmm(val)
   RecurrenceRules.parse_hhmm(val)
 end
 
-def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, group_id: nil, cleanup_key: false, cleanup_message: false)
+def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, group_id: nil, cleanup_key: false, cleanup_message: false, notification_date: nil)
   all = []
 
   recurring_list.each do |ev|
@@ -141,8 +144,11 @@ def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, grou
     rrule = ev["rrule"]
     next unless eventname.is_a?(String) && rrule.is_a?(String) && !rrule.strip.empty?
 
+    rrule = EventNotification.cap_rrule(rrule, ev["endtime"], notification_date)
     hide_cleanup_until = cleanup_key && cleanup_until_2026?(rrule)
-    frequency = rrule_to_frequency(rrule_for_frequency(rrule, hide_cleanup_until: hide_cleanup_until))
+    frequency_rule = rrule_for_frequency(rrule, hide_cleanup_until: hide_cleanup_until)
+    frequency_rule = EventNotification.strip_until(frequency_rule) if EventNotification.rolling_until?(rrule, notification_date)
+    frequency = rrule_to_frequency(frequency_rule)
     if frequency.nil?
       context = slug ? " (#{slug}, event: #{eventname})" : " (event: #{eventname})"
       warn "Could not generate user-friendly frequency for RRULE#{context}: #{rrule}"
@@ -158,7 +164,7 @@ def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, grou
     startdate = ev["startdate"]
     starttime = ev["starttime"]
     endtime = ev["endtime"]
-    location = ev["location"].is_a?(Hash) ? ev["location"] : {}
+    location = ev["location"].is_a?(Hash) || EventLocation.unconfirmed?(ev["location"]) ? ev["location"] : {}
     start_date = startdate.is_a?(Date) ? startdate : Date.parse(startdate.to_s)
 
     occurrences = RecurrenceRules.expand_recurrence(
@@ -185,6 +191,9 @@ def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, grou
       exit 1
     end
 
+    source = ev["source"].to_s.strip
+    source = nil if source.empty?
+
     occurrences.each do |start_t, end_t|
       next if start_t < now
       occ = {
@@ -197,10 +206,12 @@ def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, grou
         "rrule" => rrule,
         "recurrence_startdate" => start_date.iso8601,
       }
+      occ["source"] = source if source
       occ["exrule"] = exrule if exrule
       occ["exdate"] = exdates if exdates
       occ["frequency"] = frequency if frequency
       occ["labels"] = [CLEANUP_LABEL] if cleanup_message && cleanup_until_2026?(rrule)
+      occ["labels"] = (occ["labels"] || []) + [EventLocation::UNCONFIRMED_LABEL] if EventLocation.unconfirmed?(location)
       occ["signup"] = signup if signup
       occ["cost"] = cost if cost
       all << occ
@@ -223,7 +234,7 @@ def collect_adhoc(adhoc_list, now, slug: nil, group_id: nil)
     startdate = ev["startdate"]
     starttime = ev["starttime"]
     endtime = ev["endtime"]
-    location = ev["location"].is_a?(Hash) ? ev["location"] : {}
+    location = ev["location"].is_a?(Hash) || EventLocation.unconfirmed?(ev["location"]) ? ev["location"] : {}
 
     start_date = startdate.is_a?(Date) ? startdate : Date.parse(startdate.to_s)
     shour, smin = parse_hhmm(starttime)
@@ -263,8 +274,11 @@ def collect_adhoc(adhoc_list, now, slug: nil, group_id: nil)
       "group_id" => gid,
       "special_event_id" => sid,
     }
+    occ["labels"] = [EventLocation::UNCONFIRMED_LABEL] if EventLocation.unconfirmed?(location)
     occ["signup"] = signup if signup
     occ["cost"] = cost if cost
+    source = ev["source"].to_s.strip
+    occ["source"] = source unless source.empty?
     all << occ
   end
 
@@ -294,6 +308,7 @@ end
 
 def validate_event_location!(slug, eventname, loc)
   label = eventname.to_s.strip.empty? ? "(unnamed event)" : eventname
+  return if EventLocation.unconfirmed?(loc)
   return if loc.is_a?(Hash) && valid_lat_lng?(loc["lat"], loc["lng"])
 
   warn "Invalid or missing lat/lng for #{slug} (#{label}): #{loc.inspect}"
@@ -367,7 +382,9 @@ def main
 
     normalise_location = lambda do |ev|
       loc = ev["location"]
-      if loc.is_a?(String)
+      if EventLocation.unconfirmed?(loc) && !locations_lookup.key?(loc)
+        ev.merge("location" => EventLocation.normalise_unconfirmed(loc))
+      elsif loc.is_a?(String)
         resolved = locations_lookup[loc]
         unless resolved.is_a?(Hash)
           warn "Unknown location '#{loc}' for #{slug} (#{club_name}) event '#{ev['eventname']}'"
@@ -393,7 +410,8 @@ def main
     cleanup_message = data["display_2026_cleanup_message"] == true
     upcoming_recurring = collect_upcoming(
       normalised_recurring, now, range_end,
-      slug: slug, group_id: group_id, cleanup_key: cleanup_key, cleanup_message: cleanup_message
+      slug: slug, group_id: group_id, cleanup_key: cleanup_key, cleanup_message: cleanup_message,
+      notification_date: data[EventNotification::FIELD]
     )
     upcoming_adhoc = collect_adhoc(normalised_adhoc, now, slug: slug, group_id: group_id)
     full_upcoming = (upcoming_recurring + upcoming_adhoc).sort_by { |o| o["start_time"] }
@@ -473,6 +491,9 @@ def main
     based_in = data["based_in"].to_s.strip
     based_in = nil if based_in.empty?
 
+    club_description = data["description"].to_s.strip
+    club_description = nil if club_description.empty?
+
     full_upcoming.each do |occ|
       row = {
         "slug" => slug,
@@ -480,6 +501,7 @@ def main
         "club_name" => club_name,
         "based_in" => based_in,
         "image" => club_image,
+        "description" => club_description,
         "eventname" => occ["eventname"],
         "start_time" => occ["start_time"],
         "end_time" => occ["end_time"],
@@ -490,6 +512,7 @@ def main
       }
       row["event_id"] = occ["event_id"] if occ["event_id"]
       row["special_event_id"] = occ["special_event_id"] if occ["special_event_id"]
+      row["source"] = occ["source"] if occ["source"]
       row["labels"] = occ["labels"] if occ["labels"]
       row["rrule"] = occ["rrule"] if occ["rrule"]
       row["exrule"] = occ["exrule"] if occ["exrule"]

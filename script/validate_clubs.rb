@@ -89,6 +89,33 @@ files.each do |file|
     file_errors << "description: must be a non-empty string"
   end
 
+  notification = data["last_event_notification"]
+  if !notification.nil?
+    parsed_notification = if notification.is_a?(Date)
+                            notification
+                          else
+                            begin
+                              Date.iso8601(notification.to_s)
+                            rescue ArgumentError
+                              nil
+                            end
+                          end
+    file_errors << "last_event_notification: must be a YYYY-MM-DD date" if parsed_notification.nil?
+  end
+
+  recurring = data.dig("events", "recurring")
+  if recurring.is_a?(Array)
+    recurring.each do |event|
+      next unless event.is_a?(Hash)
+
+      rrule = event["rrule"].to_s
+      next if rrule.strip.empty? || rrule.include?("UNTIL=")
+      next unless notification.nil?
+
+      file_errors << "recurring series #{event['event_id'] || event['eventname']}: needs UNTIL or last_event_notification"
+    end
+  end
+
   errors[basename] = file_errors unless file_errors.empty?
 end
 
