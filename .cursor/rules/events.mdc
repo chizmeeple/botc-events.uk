@@ -95,7 +95,8 @@ events:
   Never swap them; IDs must be disjoint within a group.
 - IDs: lowercase, hyphens only — `[a-z0-9]+(?:-[a-z0-9]+)*`.
 - Common adhoc ID pattern: `blood-on-the-clocktower-YYYYMMDD`.
-- `location` must match a key under `locations`.
+- `location` must match a key under `locations`, or be `tba` or `tbc` when the
+  venue has not been confirmed.
 - At least one of `events.recurring` or `events.adhoc` must have entries when
   adding a new group.
 - Match the YAML indentation of the target file (some clubs use 2-space lists,

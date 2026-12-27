@@ -87,7 +87,11 @@ page) {% endcomment %}
     </span>
   </div>
   {% assign loc = include.occ.location %} {% assign loc_has_parking =
-  loc["parking"] %} {% if loc.name or loc.address %}
+  loc["parking"] %} {% if loc == "tba" or loc == "tbc" %}
+  <div class="upcoming-event-card__venue-block">
+    <div class="upcoming-event-card__venue">The venue for this event has not yet been confirmed.</div>
+  </div>
+  {% elsif loc.name or loc.address %}
   <div class="upcoming-event-card__venue-block">
     {% if loc.name %}
     <div class="upcoming-event-card__venue">

@@ -49,6 +49,7 @@ The importer:
 
 - matches existing groups only (does not create groups)
 - matches an existing venue on that group
+- sets `location` to `tba` or `tbc` when the venue contains either word
 - writes `source: google-form`
 - updates a same-day `google-form` event on re-process
 - leaves Discord, GitHub, and unmarked events unchanged and reports the conflict

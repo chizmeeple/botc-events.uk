@@ -18,6 +18,7 @@ require "uri"
 require "yaml"
 
 require_relative "event_source"
+require_relative "event_location"
 require_relative "event_notification"
 require_relative "recurrence_rules"
 
@@ -192,7 +193,7 @@ def venue_matches?(venue, address, loc, town = nil)
   return false unless loc.is_a?(Hash)
 
   form = normalise_text([venue, address].compact.join(" "))
-  return false if form.empty? || form.start_with?("tba")
+  return false if form.empty?
   return false if town_like_venue?(venue, town) && address.to_s.strip.empty?
 
   name = normalise_text(loc["name"])
@@ -447,7 +448,15 @@ def find_club(clubs, row)
   nil
 end
 
+def unconfirmed_venue(venue, address)
+  match = "#{venue} #{address}".match(/\b(tba|tbc)\b/i)
+  match && match[1].downcase
+end
+
 def find_location(club, venue, address, town)
+  unconfirmed = unconfirmed_venue(venue, address)
+  return { key: unconfirmed } if unconfirmed
+
   matches = matching_locations(club, venue, address)
   return matches.first if matches.size == 1
   return [:ambiguous, matches] if matches.size > 1
@@ -541,6 +550,21 @@ def replace_or_insert_field(block_text, field, value, indent)
   else
     block_text.sub(/\n?\z/, "\n#{rendered}\n")
   end
+end
+
+def replace_location(block_text, existing, desired, indent)
+  if desired.is_a?(Hash)
+    return block_text unless EventLocation.unconfirmed?(existing)
+
+    lines = ["#{indent}location:"]
+    %w[name address lat lng].each do |key|
+      lines << "#{indent}  #{key}: #{yaml_scalar(desired[key])}" unless desired[key].nil?
+    end
+    return block_text.sub(/^[ \t]*location:.*$/) { lines.join("\n") }
+  end
+
+  block_text = block_text.sub(/^([ \t]*)location:[ \t]*\n(?:\1[ \t]+.*\n?)+/, "\\1location:\n") if existing.is_a?(Hash)
+  replace_or_insert_field(block_text, "location", desired, indent)
 end
 
 def parse_event_date(value)
@@ -730,9 +754,7 @@ def process_row(clubs, mapped, raw, report, dry_run, seen)
     updated = replace_or_insert_field(updated, "cost", yaml_quote(desired["cost"]), indent[:field]) unless desired["cost"].empty?
     updated = replace_or_insert_field(updated, "starttime", desired["starttime"], indent[:field])
     updated = replace_or_insert_field(updated, "endtime", desired["endtime"], indent[:field]) if desired["endtime"]
-    unless desired["location"].is_a?(Hash)
-      updated = replace_or_insert_field(updated, "location", desired["location"], indent[:field])
-    end
+    updated = replace_location(updated, existing["location"], desired["location"], indent[:field])
     updated = replace_or_insert_field(updated, "source", SOURCE_VALUE, indent[:field])
 
     if updated == block[:text]

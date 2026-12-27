@@ -21,6 +21,7 @@ require "yaml"
 
 require_relative "recurrence_rules"
 require_relative "event_source"
+require_relative "event_location"
 require_relative "event_notification"
 
 SITE_URL = "https://botc-events.uk"
@@ -163,7 +164,7 @@ def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, grou
     startdate = ev["startdate"]
     starttime = ev["starttime"]
     endtime = ev["endtime"]
-    location = ev["location"].is_a?(Hash) ? ev["location"] : {}
+    location = ev["location"].is_a?(Hash) || EventLocation.unconfirmed?(ev["location"]) ? ev["location"] : {}
     start_date = startdate.is_a?(Date) ? startdate : Date.parse(startdate.to_s)
 
     occurrences = RecurrenceRules.expand_recurrence(
@@ -210,6 +211,7 @@ def collect_upcoming(recurring_list, now, range_end, limit: nil, slug: nil, grou
       occ["exdate"] = exdates if exdates
       occ["frequency"] = frequency if frequency
       occ["labels"] = [CLEANUP_LABEL] if cleanup_message && cleanup_until_2026?(rrule)
+      occ["labels"] = (occ["labels"] || []) + [EventLocation::UNCONFIRMED_LABEL] if EventLocation.unconfirmed?(location)
       occ["signup"] = signup if signup
       occ["cost"] = cost if cost
       all << occ
@@ -232,7 +234,7 @@ def collect_adhoc(adhoc_list, now, slug: nil, group_id: nil)
     startdate = ev["startdate"]
     starttime = ev["starttime"]
     endtime = ev["endtime"]
-    location = ev["location"].is_a?(Hash) ? ev["location"] : {}
+    location = ev["location"].is_a?(Hash) || EventLocation.unconfirmed?(ev["location"]) ? ev["location"] : {}
 
     start_date = startdate.is_a?(Date) ? startdate : Date.parse(startdate.to_s)
     shour, smin = parse_hhmm(starttime)
@@ -272,6 +274,7 @@ def collect_adhoc(adhoc_list, now, slug: nil, group_id: nil)
       "group_id" => gid,
       "special_event_id" => sid,
     }
+    occ["labels"] = [EventLocation::UNCONFIRMED_LABEL] if EventLocation.unconfirmed?(location)
     occ["signup"] = signup if signup
     occ["cost"] = cost if cost
     source = ev["source"].to_s.strip
@@ -305,6 +308,7 @@ end
 
 def validate_event_location!(slug, eventname, loc)
   label = eventname.to_s.strip.empty? ? "(unnamed event)" : eventname
+  return if EventLocation.unconfirmed?(loc)
   return if loc.is_a?(Hash) && valid_lat_lng?(loc["lat"], loc["lng"])
 
   warn "Invalid or missing lat/lng for #{slug} (#{label}): #{loc.inspect}"
@@ -378,7 +382,9 @@ def main
 
     normalise_location = lambda do |ev|
       loc = ev["location"]
-      if loc.is_a?(String)
+      if EventLocation.unconfirmed?(loc) && !locations_lookup.key?(loc)
+        ev.merge("location" => EventLocation.normalise_unconfirmed(loc))
+      elsif loc.is_a?(String)
         resolved = locations_lookup[loc]
         unless resolved.is_a?(Hash)
           warn "Unknown location '#{loc}' for #{slug} (#{club_name}) event '#{ev['eventname']}'"

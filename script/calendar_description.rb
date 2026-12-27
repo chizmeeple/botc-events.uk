@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 require_relative "event_source"
+require_relative "event_location"
 
 # Builds ICS DESCRIPTION text for club and special events.
 module CalendarDescription
   DISCLAIMER = "Disclaimer: Signup and ticket links go to other websites we don't control, and we aren't responsible for their content. Please confirm details with the organisers and buy any tickets before travelling."
+  UNCONFIRMED_VENUE = "NOTE: the venue for this event has not yet been confirmed."
   MANAGED_BY = "This event is automatically managed by botc-events.uk"
 
   module_function
@@ -34,6 +36,11 @@ module CalendarDescription
     unless link_lines.empty?
       lines << "" unless lines.empty?
       lines.concat(link_lines)
+    end
+
+    if EventLocation.unconfirmed?(row["location"])
+      lines << "" unless lines.empty?
+      lines << UNCONFIRMED_VENUE
     end
 
     if end_time_missing
