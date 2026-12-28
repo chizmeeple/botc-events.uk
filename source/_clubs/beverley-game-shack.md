@@ -293,7 +293,7 @@ events:
     source: google-form
   - eventname: "Blood on the Clocktower"
     special_event_id: blood-on-the-clocktower-20270103
-    signup: https://the-game-shack.sumupstore.com/product/blood-on-the-clocktower-sunday-03-jan-1-4pm
+    signup: https://the-game-shack.sumupstore.com/category/event-tickets
     cost: £3
     startdate: 2027-01-03
     starttime: 1300
