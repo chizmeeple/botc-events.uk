@@ -11,6 +11,8 @@ locale: "en_GB"
 baseurl: ""
 repository: "chizmeeple/botc-events.uk"
 discord_link: "https://discord.gg/PUTkJXwUJY"
+# Official public calendar (BOTC in-person Events UK) written by google-apps-script/Code.js.
+calendar_id: "09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group.calendar.google.com"
 og_image: /assets/og.png
 
 goatcounter_domain: botc-events-uk

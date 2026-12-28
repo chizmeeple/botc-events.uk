@@ -28,6 +28,9 @@ unset keeps the calendar name visible on the event.
 - Calendar ID: `09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455@group.calendar.google.com`
 - Public page: https://calendar.google.com/calendar/embed?src=09207310ecebf3ee0e02d94bb6b8c6acadfd9af40f968f7f3b153f7c7629d455%40group.calendar.google.com
 
+The Subscribe to Calendar menu on the events page links to this calendar
+through `calendar_id` in `_config.yml`.
+
 That calendar is owned by someone else and still holds manually created events
 (Google UIDs, not `@botc-events.uk`). The sync leaves those events alone. A few
 late-December 2026 listings may appear twice until those dates have passed.

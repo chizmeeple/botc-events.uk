@@ -196,6 +196,12 @@ check(
   "a rule without UNTIL is left unchanged"
 );
 
+const siteConfig = fs.readFileSync(path.join(root, "_config.yml"), "utf8");
+check(
+  siteConfig.includes('calendar_id: "' + PUBLIC_ID + '"'),
+  "the site subscribes visitors to the public calendar"
+);
+
 if (failures > 0) {
   console.error(failures + " check(s) failed");
   process.exit(1);
