@@ -1,10 +1,9 @@
 {% comment %} Calendar subscription dropdown button. Usage: {% include
-calendar-subscribe.html %} {% endcomment %} {% assign base_url = site.url |
-default: site.config.url | default: '' %} {% assign baseurl = site.baseurl |
-default: '' %} {% assign ics_url = base_url | append: baseurl | append:
-'/calendar/events.ics' %} {% assign webcal_url = ics_url | replace: 'https://',
-'webcal://' | replace: 'http://', 'webcal://' %} {% assign preview_title =
-site.title | default: "Events" | url_encode %}
+calendar-subscribe.html %} {% endcomment %}
+{% assign calendar_id = site.calendar_id | url_encode %}
+{% assign ics_url = 'https://calendar.google.com/calendar/ical/' | append: calendar_id | append: '/public/basic.ics' %}
+{% assign subscribe_url = 'https://calendar.google.com/calendar/render?cid=' | append: site.calendar_id %}
+{% assign preview_url = 'https://calendar.google.com/calendar/embed?src=' | append: calendar_id %}
 
 <div class="calendar-subscribe-wrapper">
   <div
@@ -24,44 +23,40 @@ site.title | default: "Events" | url_encode %}
       <span class="iconify" data-icon="lucide:chevron-down" style="width: 14px; height: 14px; opacity: 0.7" aria-hidden="true"></span>
     </button>
     <div id="calendarDropdown" class="calendar-subscribe-dropdown" role="menu">
-      <button
-        type="button"
+      <a
         id="googleCalendarBtn"
+        href="{{ subscribe_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
         class="calendar-subscribe-item"
         role="menuitem"
-        onclick="subscribeToGoogleCalendar('{{ webcal_url }}', this)"
       >
         <span class="iconify" data-icon="lucide:calendar" style="width: 14px; height: 14px" aria-hidden="true"></span>
         Google Calendar
-      </button>
+      </a>
       <button
         type="button"
         class="calendar-subscribe-item"
         role="menuitem"
-        onclick="copyFeedUrl('{{ webcal_url }}', this)"
+        onclick="copyFeedUrl('{{ ics_url }}', this)"
       >
         <span class="iconify" data-icon="lucide:clipboard-copy" style="width: 14px; height: 14px" aria-hidden="true"></span>
         Copy feed URL
       </button>
-      <button
-        type="button"
+      <a
+        href="{{ preview_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
         class="calendar-subscribe-item"
         role="menuitem"
-        data-preview-url="https://larrybolt.github.io/online-ics-feed-viewer/#feed={{ ics_url | url_encode }}&cors=&title={{ preview_title }}&hideinput=false"
-        onclick="
-          window.open(
-            this.getAttribute('data-preview-url'),
-            '_blank',
-            'noopener,noreferrer',
-          )
-        "
       >
         <span class="iconify" data-icon="lucide:external-link" style="width: 14px; height: 14px" aria-hidden="true"></span>
         Preview online
-      </button>
+      </a>
       <a
         href="{{ ics_url }}"
-        download="events.ics"
+        target="_blank"
+        rel="noopener noreferrer"
         class="calendar-subscribe-item"
         role="menuitem"
       >
@@ -101,25 +96,6 @@ site.title | default: "Events" | url_encode %}
         button.setAttribute("aria-expanded", "false");
       }
     });
-
-    function subscribeToGoogleCalendar(webcalUrl, button) {
-      var originalHtml = button ? button.innerHTML : "";
-      if (button) button.innerHTML = "Opening Google Calendar...";
-      var encodedUrl = encodeURIComponent(webcalUrl);
-      window.open(
-        "https://www.google.com/calendar/render?cid=" + encodedUrl,
-        "_blank",
-        "noopener,noreferrer",
-      );
-      if (button) {
-        setTimeout(function () {
-          button.innerHTML = originalHtml;
-          if (typeof Iconify !== "undefined" && Iconify.scan)
-            Iconify.scan(button);
-        }, 2000);
-      }
-    }
-    window.subscribeToGoogleCalendar = subscribeToGoogleCalendar;
 
     function copyFeedUrl(url, button) {
       var originalHtml = button.innerHTML;
