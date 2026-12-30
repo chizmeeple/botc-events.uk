@@ -1,7 +1,9 @@
 ---
+display_2026_cleanup_message: false
 name: Bake Battle and Roll
 based_in: Doncaster
 group_id: doncaster-bake-battle-roll
+last_event_notification: 2026-12-30
 image: doncaster-bake-battle-roll.jpg
 website: https://www.bakebattleroll.co.uk/board-game-takeaway/
 meetup: ''
@@ -83,4 +85,31 @@ events:
       starttime: 1700
       endtime: 2200
       location: bake-battle-roll
+    - eventname: Blood on the Clocktower
+      special_event_id: bake-battle-roll-20270103
+      signup: https://www.facebook.com/BakeBattleandRoll
+      cost: "£8"
+      startdate: 2027-01-03
+      starttime: 1700
+      endtime: 2200
+      location: bake-battle-roll
+      source: discord-channel
+    - eventname: Blood on the Clocktower
+      special_event_id: bake-battle-roll-20270110
+      signup: https://www.facebook.com/BakeBattleandRoll
+      cost: "£8"
+      startdate: 2027-01-10
+      starttime: 1700
+      endtime: 2200
+      location: bake-battle-roll
+      source: discord-channel
+    - eventname: Blood on the Clocktower
+      special_event_id: bake-battle-roll-20270124
+      signup: https://www.facebook.com/BakeBattleandRoll
+      cost: "£8"
+      startdate: 2027-01-24
+      starttime: 1700
+      endtime: 2200
+      location: bake-battle-roll
+      source: discord-channel
 ---
